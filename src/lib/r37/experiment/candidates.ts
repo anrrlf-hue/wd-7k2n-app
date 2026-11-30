@@ -13,7 +13,7 @@ import type {ReadingRequest} from '../request';
 import type {BrainContext} from '../brain/types';
 
 export const candidateIds=['design','p1-love','p2-love','p1-wealth','p2-wealth'] as const;
-export const experimentIds=[...candidateIds,'c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review'] as const;
+export const experimentIds=[...candidateIds,'c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review','c3-love-study','c3-love-write','c3-love-review','c3-wealth-study','c3-wealth-write','c3-wealth-review'] as const;
 export type ExperimentId=typeof experimentIds[number];
 export const fixedDate='2026-11-30T12:00:00+09:00';
 export const cases:Record<'love'|'wealth',ReadingRequest>={
