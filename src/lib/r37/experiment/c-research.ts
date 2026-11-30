@@ -12,13 +12,13 @@ import {sinsalReferences} from '../skills/sinsal';
 import {subjectFacts} from '../brain/tools';
 import type {BrainResult,BrainContext} from '../brain/types';
 
-export const cIds=['c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review','c3-love-study','c3-love-write','c3-love-review','c3-wealth-study','c3-wealth-write','c3-wealth-review','c4-love-write','c4-love-review','c4-wealth-write','c4-wealth-review','c5-love-study','c5-love-write','c5-love-review','c5-wealth-study','c5-wealth-write','c5-wealth-review'] as const;
+export const cIds=['c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review','c3-love-study','c3-love-write','c3-love-review','c3-wealth-study','c3-wealth-write','c3-wealth-review','c4-love-write','c4-love-review','c4-wealth-write','c4-wealth-review','c5-love-study','c5-love-write','c5-love-review','c5-wealth-study','c5-wealth-write','c5-wealth-review','c6-love-study','c6-love-write','c6-love-review','c6-wealth-study','c6-wealth-write','c6-wealth-review'] as const;
 export type CId=typeof cIds[number];
 export const isCId=(id:string):id is CId=>(cIds as readonly string[]).includes(id);
 export function previousCIds(id:CId):CId[]{
  const prefix=id.slice(0,id.lastIndexOf('-'));
- if(id.startsWith('c5-')){
-  const base=prefix.replace('c5-','c4-'),oldStudy=prefix.replace('c5-','c3-');
+ if(/^c[56]-/.test(id)){
+  const base=prefix.replace(/^c[56]-/,'c4-'),oldStudy=prefix.replace(/^c[56]-/,'c3-');
   return id.endsWith('-study')?[]:id.endsWith('-write')?[prefix+'-study' as CId]:[prefix+'-study' as CId,prefix+'-write' as CId,base+'-write' as CId,oldStudy+'-study' as CId];
  }
  if(id.startsWith('c4-')){
@@ -46,7 +46,7 @@ type Prior={usage?:{calls:number;tokenCostUSD:number;toolCostUSD:number|null};no
 export async function runCStage(id:CId,prior:Prior[],key:string){
  const product=id.includes('-love-')?'love':'wealth',request=cases[product],e=buildEvidence(request,new Date(fixedDate),'synthetic'),data=improvedInput(e);
  const study=id.endsWith('-study'),write=id.endsWith('-write'),stage=study?'study':write?'write':'review';
- const discovery=id.startsWith('c5-');
+ const discovery=/^c[56]-/.test(id);
  const shortTrial=id.startsWith('c4-')||discovery;
  const onDemand=id.startsWith('c3-')||shortTrial;
  // C2 and all previous records remain intact. Only C3 defers monthly facts.
@@ -61,7 +61,7 @@ export async function runCStage(id:CId,prior:Prior[],key:string){
  const signal=AbortSignal.timeout(285000);
  const reportBudget=()=>({calls,knownUSD,unknownCost,perReportCeilingUSD:budget});
  if(study){
-  const studySystem=discovery?discoveryStudySystem:trialStudySystem;
+  const studySystem=discovery?discoveryStudySystem+(id.startsWith('c6-')?' 여러 달의 자료를 살필 때는 동일 연도의 월운·관계 자료 전체를 반환하는 기존 calculate_periods의 scope=year를 한 번 조회하고 그 결과를 재사용하세요. 개별 날짜 조회는 그보다 좁은 확인이 필요할 때 사용합니다. 자료가 충분하면 탐색을 마치고 완결된 간명 노트를 반환하세요. 도구 반복은 최대 12회이며 이를 늘리지 않습니다.':''):trialStudySystem;
   const r=await runBrain({system:studySystem,input:[{role:'user',content:JSON.stringify(inputData)}],context:withResources(context),key,signal});
   return {stage,request,data,referenceDate:fixedDate,system:studySystem,note:r.text,trace:r.trace,usage:usage(r),budget:reportBudget(),model:r.providerModel};
  }
