@@ -13,7 +13,7 @@ import type {ReadingRequest} from '../request';
 import type {BrainContext} from '../brain/types';
 
 export const candidateIds=['design','p1-love','p2-love','p1-wealth','p2-wealth'] as const;
-export const experimentIds=[...candidateIds,'c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review','c3-love-study','c3-love-write','c3-love-review','c3-wealth-study','c3-wealth-write','c3-wealth-review','c4-love-write','c4-love-review','c4-wealth-write','c4-wealth-review','c5-love-study','c5-love-write','c5-love-review','c5-wealth-study','c5-wealth-write','c5-wealth-review','c6-love-study','c6-love-write','c6-love-review','c6-wealth-study','c6-wealth-write','c6-wealth-review'] as const;
+export const experimentIds=[...candidateIds,'c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review','c3-love-study','c3-love-write','c3-love-review','c3-wealth-study','c3-wealth-write','c3-wealth-review','c4-love-write','c4-love-review','c4-wealth-write','c4-wealth-review','c5-love-study','c5-love-write','c5-love-review','c5-wealth-study','c5-wealth-write','c5-wealth-review','c6-love-study','c6-love-write','c6-love-review','c6-wealth-study','c6-wealth-write','c6-wealth-review','c7-love-write','c7-love-review','c7-wealth-write','c7-wealth-review'] as const;
 export type ExperimentId=typeof experimentIds[number];
 export const fixedDate='2026-11-30T12:00:00+09:00';
 export const cases:Record<'love'|'wealth',ReadingRequest>={
