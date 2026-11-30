@@ -11,7 +11,8 @@ if(project.projectId!=='prj_FuqYCB9yIuFbPrZziGHjDw3bDBtB')throw new Error('Wrong
 const cli=process.env.VERCEL_CLI_PATH;
 if(!cli||!fs.existsSync(cli))throw new Error('Set VERCEL_CLI_PATH to the existing authenticated Vercel CLI JavaScript entry point');
 const vercel=(...args)=>run(process.execPath,[cli,...args]);
-const output=vercel('deploy','--yes','--target','preview','--scope','anrrlf-6100','--meta',`githubCommitSha=${sha}`,'--meta','githubCommitRef=develop');
+// Preserve the existing review quota namespace; redeployment must not reset its budget.
+const output=vercel('deploy','--yes','--target','preview','--scope','anrrlf-6100','--env','SAJU_SOURCE_SET_SHA=knowledge-excerpts-20261130','--meta',`githubCommitSha=${sha}`,'--meta','githubCommitRef=develop');
 const url=output.match(/https:\/\/[a-z0-9-]+\.vercel\.app/g)?.[0];
 if(!url)throw new Error('Deployment URL missing; fixed review alias was not changed');
 vercel('alias','set',url,'saju-product-preview-anrrlf-6100.vercel.app','--scope','anrrlf-6100');

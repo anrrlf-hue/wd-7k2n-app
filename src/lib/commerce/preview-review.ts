@@ -1,9 +1,10 @@
 import {randomUUID} from 'node:crypto';
-// Guest review is confined to the protected, platform-issued Preview host.
+// Guest review is confined to protected Preview deployments and the single review alias.
 // No guest session is ever an account session, an admin, or a real purchaser.
 export function reviewMode(req:Request,env:Record<string,string|undefined>=process.env){
  const host=env.VERCEL_URL?.trim().toLowerCase();
- return env.VERCEL_ENV==='preview'&&!!host&&host.endsWith('.vercel.app')&&new URL(req.url).protocol==='https:'&&new URL(req.url).hostname.toLowerCase()===host;
+ const requestHost=new URL(req.url).hostname.toLowerCase();
+ return env.VERCEL_ENV==='preview'&&!!host&&host.endsWith('.vercel.app')&&new URL(req.url).protocol==='https:'&&(requestHost===host||requestHost==='saju-product-preview-anrrlf-6100.vercel.app');
 }
 export function guestOwner(req:Request){return req.headers.get('cookie')?.match(/(?:^|;\s*)undon_r37_guest=([a-f0-9-]{36})(?:;|$)/)?.[1];}
 export function reviewGuest(req:Request){if(!reviewMode(req))return undefined;return guestOwner(req);}
