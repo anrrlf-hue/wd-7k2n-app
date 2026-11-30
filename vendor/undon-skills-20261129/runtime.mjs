@@ -1,0 +1,34 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const ROOT=path.dirname(fileURLToPath(import.meta.url));
+const MODEL='gpt-6-luna';
+const read=(name)=>fs.readFile(path.join(ROOT,'sources',name),'utf8');
+function section(doc,title){const lines=doc.split(/\r?\n/);const i=lines.findIndex(l=>l.trim().replace(/^#+\s+/,'')===title);if(i<0)throw Error(`Missing skill section: ${title}`);const depth=lines[i].match(/^#+/)[0].length;let j=i+1;while(j<lines.length){const m=lines[j].match(/^(#+)\s/);if(m&&m[1].length<=depth)break;j++;}return lines.slice(i,j).join('\n');}
+export async function loadSkills(){const [story,cliche,creative,vs,plan,write,brainstorm]=await Promise.all(['jwynia/story-idea-generator/SKILL.md','jwynia/cliche-transcendence/SKILL.md','xbraindance/SKILL.md','verbalized-sampling/README.md','longwriter/plan.txt','longwriter/write.txt','brainstorming-excerpt.md'].map(read));return {brainstorm,story:section(story,'Core Principle'),cliche:section(cliche,'The Eight-Step Process'),creative:section(creative,'How Verbalized Sampling Works'),vs:section(vs,'Quickstart'),plan,write};}
+// Existing calculation payload only. No customer manuscripts, generated reference docs, or old example files are read.
+function sanitize(data){const keys=['상품','담당풀이인','상품방향','질문','기준일','관계','출생정보','대상날짜','대상연도','계산된명식','계산된시기','선택카드','검증된신살참고'];const o=Object.fromEntries(keys.filter(k=>Object.hasOwn(data,k)).map(k=>[k,structuredClone(data[k])]));if(!o.상품||!o.상품방향||(!o.계산된명식?.length&&!o.선택카드))throw Error('Existing calculated input or cards required');return o;}
+function parseJson(s){return JSON.parse(s.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));}
+const developer='운·돈 전문 역술 콘텐츠 제작. 제공된 명식과 시기 및 카드 자료를 보존하며 고객이 궁금해하는 운의 구체적 이야기를 재미있게 전달한다. 미래의 상징적 장면은 가능성으로 읽고, 계산값이나 실제 사건을 만들어내지 않는다. 참고 기법은 발상에만 적용하며 소설의 인물·사건·세계관을 고객의 실제 경험으로 쓰지 않는다. 외부 검색에 고객 정보를 전송하지 않는다. 제공된 신살 참고자료가 있으면 원국과 시기별 해당 글자를 구별하여 활용한다. 신살 명칭 자체로 실제 사건을 확정하지 않으며 해당하지 않는 신살을 지어내지 않는다.';
+export function makeResponsesCaller({apiKey=process.env.OPENAI_API_KEY,fetchImpl=fetch}={}){if(!apiKey)throw Error('OPENAI_API_KEY is missing; live execution not started');return async(input)=>{const res=await fetchImpl('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,reasoning:{effort:'high'},store:false,stream:false,input}),signal:AbortSignal.timeout(240000)});if(!res.ok)throw Error(`Responses HTTP ${res.status}`);const r=await res.json();if(r.status!=='completed'||r.incomplete_details)throw Error(`Incomplete response: ${r.status}`);if(r.model!==MODEL&&!String(r.model||'').startsWith(MODEL+'-'))throw Error('Unexpected model');const text=(r.output||[]).filter(x=>x.type==='message'&&x.role==='assistant').flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n');if(!text.trim())throw Error('Empty output');return {text,usage:r.usage,id:r.id,model:r.model};};}
+// caller(input, stage): inject existing server's authorized Responses client if desired.
+// maxCalls is explicit: never silently retry, exceed approved calls, or change models.
+export async function produce({data,caller,maxCalls=2,longForm=false,onStage=()=>{}}){if(typeof caller!=='function'||!Number.isInteger(maxCalls)||maxCalls<2)throw Error('Explicit caller and call budget required');const facts=sanitize(data);const skills=await loadSkills();const events=[];let calls=0;
+ async function run(stage,prompt){if(calls>=maxCalls)throw Error(`Call budget exhausted before ${stage}`);calls++;const res=await caller([{role:'developer',content:developer},{role:'user',content:prompt}],stage);if(typeof res.text!=='string'||!res.text.trim())throw Error(`Empty output ${stage}`);const event={stage,call:calls,id:res.id??null,model:res.model??null,usage:res.usage??null,chars:[...res.text].length};events.push(event);await onStage(event);return res.text;}
+ const input=JSON.stringify(facts,null,2);
+ const discovery=await run('discovery',`고객의 실제 계산 자료:\n${input}\n\n공개 발상 기법 원문(아래는 전문 기법이며 사용자 정보나 출판 원고가 아님):\n${skills.brainstorm}\n${skills.story}\n${skills.cliche}\n${skills.creative}\n${skills.vs}\n\n위 VS 방식을 이 고객의 콘텐츠 발굴에 적용한다. 서로 실질적으로 다른 다섯 가지 역술 해석의 전개 후보를 탐색한다. 각 후보는 고객의 궁금증, 근거가 되는 입력, 새롭게 읽을 내용과 구체화 가능한 장면/시기, 모델이 추정하는 답변 후보의 상대적 전형성을 포함한다. 후보 확률은 사건 발생 확률이 아니고 고객에게 노출하지 않는다. 소설의 사건 생성은 하지 않는다. 형식만 JSON 배열 [{"idea":"...","basis":"...","development":"...","probability":0.05}]로 반환한다. 기존 조언을 비유만 바꾸어 반복하는 후보는 다른 기능의 내용으로 바꾼다.`);
+ const candidates=parseJson(discovery);if(!Array.isArray(candidates)||candidates.length<2||candidates.some(x=>typeof x.idea!=='string'||typeof x.basis!=='string'||typeof x.development!=='string'||typeof x.probability!=='number'||!Number.isFinite(x.probability)||x.probability<0||x.probability>1))throw Error('Invalid discovery output; no retry');
+ // Retain breadth, not random future prediction. Never feed model-estimated probabilities into final writing.
+ const material=JSON.stringify(candidates.map(({idea,basis,development})=>({idea,basis,development})),null,2);
+ const base=`실제 고객 계산 자료:\n${input}\n\n이번 고객에게 새로 발굴된 해석 후보 (선택적 소재이며 사실 자체는 계산 자료를 우선):\n${material}\n\n상품에 맞춰 매력적인 전문 역술 풀이를 고객에게 직접 전달한다. 후보를 기계적으로 나열하지 말고 가장 알맞은 내용을 자유롭게 발전시킨다. 기존 원고·예문을 모방하지 않는다. 시기와 등장하는 인물, 장소, 물상 등은 적합할 때 구체적으로 풀어낸다. 일반적 조언을 반복해 분량을 채우지 않는다. 결제나 미리보기 제목을 쓰지 않는다. 전체 원고만 작성한다.`;
+ let manuscript;let plan=null;
+ if(!longForm)manuscript=await run('write',base);
+ else{
+  // AgentWrite's upstream plan/write method: dynamic per-request plan, cumulative text. Not a predefined chapter list.
+  const planPrompt=skills.plan.replace('$INST$',()=>base)+'\n운·돈 적용: 위 원문의 고정 영어 단어 수 대신 현재 상품의 한국어 권장 글자 수를 사용한다. 문단 고정 개수 없이 작품에 필요한 자연스러운 집필 단위로 나눈다. 남은 호출 가능 횟수는 '+(maxCalls-calls-1)+'개 이하이다. 각 단위를 {focus, targetChars}로 나타낸 JSON 배열만 반환한다.';
+  plan=parseJson(await run('plan',planPrompt));if(!Array.isArray(plan)||!plan.length||plan.length>maxCalls-calls||plan.some(p=>typeof p.focus!=='string'||!Number.isInteger(p.targetChars)||p.targetChars<1))throw Error('Invalid plan or exceeds call budget; no retry');
+  const parts=[];for(let i=0;i<plan.length;i++){const prompt=skills.write.replace('$INST$',()=>base).replace('$PLAN$',()=>JSON.stringify(plan)).replace('$TEXT$',()=>parts.join('\n\n')).replace('$STEP$',()=>JSON.stringify(plan[i]))+`\n이번 단위는 ${i+1}/${plan.length}이다. 목표 글자 수 ${plan[i].targetChars}. ${i===plan.length-1?'작품 전체를 자연스럽게 마무리한다.':'앞뒤로 이어지는 내용만 작성한다. 독립된 맺음말을 붙이지 않는다.'} 기존 작성문을 반복하지 않는다.`;parts.push(await run('write:'+String(i+1),prompt));}manuscript=parts.join('\n\n');
+ }
+ const chars=[...manuscript.replace(/^\s*#{1,6}\s+/gm,'').replace(/\*\*/g,'')].length;const min=facts.상품방향.minimumCharacters??null;
+ return {manuscript,characters:chars,minimum:min,minimumMet:min===null?null:chars>=min,calls,events,discovery:candidates,plan,completed:true};
+}

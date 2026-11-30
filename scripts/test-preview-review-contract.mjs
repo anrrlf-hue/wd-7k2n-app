@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {reviewMode,guestOwner,reviewOrigin} from '../src/lib/commerce/preview-review.ts';
+import {GET as visitor} from '../src/app/api/shop/visitor/route.ts';
+import {GET as account} from '../src/app/api/account/route.ts';
+import {POST as live} from '../src/app/api/shop/live/route.ts';
+import {POST as receipt} from '../src/app/api/shop/reading/access/route.ts';
+const env={VERCEL_ENV:'preview',VERCEL_URL:'review-test.vercel.app'};
+const host='https://review-test.vercel.app',owner='9a0b1234-1234-4234-8234-123456789012';
+const r=new Request(host+'/api/shop/live',{headers:{origin:host,cookie:'undon_r37_guest='+owner}});
+assert.equal(reviewMode(r,env),true);assert.equal(guestOwner(r),owner);assert.equal(reviewOrigin(r),true);
+assert.equal(reviewMode(r,{...env,VERCEL_ENV:'production'}),false);
+assert.equal(reviewMode(r,{...env,VERCEL_ENV:'development'}),false);
+assert.equal(reviewMode(r,{VERCEL_ENV:'preview'}),false);
+assert.equal(reviewMode(new Request('https://external.example/api/shop/live'),env),false);
+assert.equal(reviewMode(new Request('http://review-test.vercel.app/api/shop/live'),env),false);
+assert.equal(reviewOrigin(new Request(host+'/api/shop/live',{headers:{origin:'https://attacker.invalid'}})),false);
+const before={VERCEL_ENV:process.env.VERCEL_ENV,VERCEL_URL:process.env.VERCEL_URL,NODE_ENV:process.env.NODE_ENV};
+try{
+ process.env.VERCEL_ENV=env.VERCEL_ENV;process.env.VERCEL_URL=env.VERCEL_URL;process.env.NODE_ENV='production';
+ const v=await visitor(new Request(host+'/api/shop/visitor'));assert.equal(v.status,200);
+ assert.deepEqual(await v.json(),{authenticated:true,accountAuthenticated:false,previewReview:true});
+ const setCookie=v.headers.get('set-cookie');assert.match(setCookie,/undon_r37_guest=[a-f0-9-]{36}/);assert.match(setCookie,/HttpOnly/i);assert.match(setCookie,/SameSite=Strict/i);assert.match(setCookie,/Secure/i);
+ const guestCookie=setCookie.split(';')[0];
+ const repeat=await visitor(new Request(host+'/api/shop/visitor',{headers:{cookie:guestCookie}}));assert.equal(repeat.headers.get('set-cookie'),null);
+ assert.equal((await account()).status,401);
+ const make=(origin,cookie,endpoint='/api/shop/live')=>new Request(host+endpoint,{method:'POST',headers:{...(origin?{origin}:{}),...(cookie?{cookie}:{}),'content-type':'application/json'},body:'{}'});
+ assert.equal((await live(make(host,undefined))).status,401);
+ assert.equal((await live(make('https://attacker.invalid',guestCookie))).status,403);
+ assert.equal((await receipt(make('https://attacker.invalid',guestCookie,'/api/shop/reading/access'))).status,403);
+ process.env.VERCEL_ENV='production';
+ assert.equal((await visitor(new Request(host+'/api/shop/visitor',{headers:{cookie:guestCookie}}))).headers.get('set-cookie'),null);
+ assert.equal((await live(make(host,guestCookie))).status,404);
+ assert.equal((await receipt(make(host,guestCookie,'/api/shop/reading/access'))).status,404);
+}finally{for(const [k,v] of Object.entries(before)){if(v===undefined)delete process.env[k];else process.env[k]=v;}}
+console.log('UNDON_REVIEW_BOUNDARY_PASS: Preview-only guest visitor and secure cookie; no account privilege; guest cookie required; cross-origin and Production routes rejected; zero model calls');

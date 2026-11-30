@@ -1,9 +1,9 @@
 import { LoginCard } from "@/components/auth/login-card";
+import {safeReturnPath} from '@/lib/commerce/return-path';
 
 function safeNext(value: string | string[] | undefined): string {
   const raw = Array.isArray(value) ? value[0] : value;
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/management";
-  return raw;
+  return safeReturnPath(raw,'/explore/my');
 }
 
 export default async function LoginPage({

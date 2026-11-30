@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {generate} from '../src/lib/r37/service.ts';
+import {CREATIVE_SYSTEM} from '../src/lib/r37/brain/input.ts';
+const request={product:'life',birth:{date:'1980-07-10',calendar:'solar',leap:false,gender:'남',hour:6,minute:0,timePrecision:'two-hour'},question:'내 기질과 반복되는 삶의 선택, 삶의 전환이 궁금합니다.',targetDate:'2026-11-29'};
+process.env.VERCEL_ENV='preview';process.env.LAUNCH_EVIDENCE_OWNER='synthetic-reference-owner';
+let sent;const writer={async complete(args){sent=args;return{text:'합성 기능시험. 실제 Luna 원고가 아닙니다.',inputTokens:0,outputTokens:0,cachedInputTokens:0,elapsedMs:0};}};
+await generate(request,writer,new Date('2026-11-29T00:00:00Z'),'synthetic-reference-owner');
+const data=JSON.parse(sent.prompt);assert.equal(sent.system,CREATIVE_SYSTEM);assert.deepEqual(sent.context.history,[]);
+assert.equal(data.전문참고자료,undefined);assert.equal(data.연도간지확인자료,undefined);
+assert.equal(data.상품방향.recommendedCharacters,'30,000~40,000자');assert.equal(JSON.stringify(data).includes('minimumCharacters'),false);
+assert.equal(data.계산된명식[0].pillars.map(p=>p.ganzhi).join(' '),'庚申 癸未 甲申 丁卯');
+assert.ok(sent.context.tools.some(t=>t.name==='calculate_saju'));assert.ok(sent.context.tools.some(t=>t.type==='web_search'));
+console.log('INPUT_FUNCTION_TEST_PASS: fresh history, no historical reference injection, chart/range/tools retained; mocked provider only');

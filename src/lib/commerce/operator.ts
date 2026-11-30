@@ -1,0 +1,1 @@
+export const operator={businessName:'착한 컨설팅',representative:'오묵길',registrationNumber:'818-38-01233',addressProvided:'경기도 시흥시 함송로',addressComplete:false,contact:null,kakaoAppRegistered:false,kakaoPayApplied:false,liveSalesApproved:false} as const;

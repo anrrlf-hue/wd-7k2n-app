@@ -1,15 +1,11 @@
+import {safeReturnPath} from '@/lib/commerce/return-path';
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-function safeNext(value: string | null): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/management";
-  return value;
-}
-
 export async function GET(request: Request) {
   const url = new URL(request.url);
-  const next = safeNext(url.searchParams.get("next"));
+  const next = safeReturnPath(url.searchParams.get("next"));
 
   if (!isSupabaseConfigured()) {
     return NextResponse.redirect(new URL("/login?setup=required", url.origin));

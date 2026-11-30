@@ -1,0 +1,7 @@
+'use client';
+import {useEffect,useState} from 'react';
+/** Read existing records without reconstructing any prose. */
+export default function SavedLegacyReadings(){const [records,setRecords]=useState<{key:string;value:unknown}[]>([]);
+useEffect(()=>{const rows:{key:string;value:unknown}[]=[];try{for(let i=0;i<sessionStorage.length;i++){const key=sessionStorage.key(i)!;if(!key.startsWith('saju-app:'))continue;try{rows.push({key,value:JSON.parse(sessionStorage.getItem(key)!)});}catch{}}}catch{}setRecords(rows);},[]);
+function show(v:unknown):React.ReactNode{if(v===null||v===undefined)return null;if(typeof v!=='object')return <p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{String(v)}</p>;if(Array.isArray(v))return v.map((x,i)=><div key={i}>{show(x)}</div>);return Object.entries(v).map(([k,x])=><details key={k}><summary>{k}</summary><div style={{paddingLeft:16}}>{show(x)}</div></details>);}
+return <section style={{maxWidth:800,margin:'2rem auto',padding:20}}><h2>이전에 저장한 원고</h2><p>저장된 내용을 그대로 열어 봅니다. 이전 작성기를 실행하거나 새 원고로 바꾸지 않습니다.</p>{records.map(r=><details key={r.key}><summary>{r.key}</summary>{show(r.value)}<button onClick={()=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(r.value,null,2)],{type:'application/json'}));a.href=url;a.download='saved-reading.json';a.click();URL.revokeObjectURL(url);}}>원본 내려받기</button></details>)}<a href="/management">기존 계정·재무 기록 보기</a></section>;}

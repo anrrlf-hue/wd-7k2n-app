@@ -76,18 +76,18 @@ export function LoginCard({ nextPath = "/management" }: { nextPath?: string }) {
     if (error) {
       setMessage("인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.");
     } else {
-      setMessage("인증 메일을 보냈습니다. 메일의 링크를 누르면 관리페이지로 이어집니다.");
+      setMessage("인증 메일을 보냈습니다. 메일의 링크를 누르면 입력하던 상담으로 돌아옵니다.");
     }
     setBusy(null);
   }
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
-      <p className="section-eyebrow">결과와 변화를 저장할게요</p>
+      <p className="section-eyebrow">나의 풀이를 안전하게 보관해요</p>
       <h1 className="mt-3 text-2xl leading-snug font-semibold">
-        로그인하면 오늘의 재무 방향과
+        카카오로 간편하게 시작하고
         <br />
-        30일 후 변화까지 이어서 볼 수 있어요
+        다른 기기에서도 내 풀이를 이어보세요
       </h1>
 
       {(providers.kakao || providers.google) && (

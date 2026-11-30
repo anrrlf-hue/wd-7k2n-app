@@ -1,24 +1,32 @@
+import {readingOwner} from '@/lib/commerce/session';
+import {receiptOwner} from '@/lib/commerce/legacy-owner';
+import {reviewGuest,reviewOrigin} from '@/lib/commerce/preview-review';
+import {importLegacyReading,listAccountJobs,jobSnapshot} from '@/lib/r37/live-job';
+import {testOrder} from '@/lib/commerce/test-order';
 import {NextResponse} from 'next/server';
-import {createHmac} from 'node:crypto';
-import {openReading,previewOnly} from '@/lib/r37/preview-restoration';
-import type {Envelope} from '@/lib/r37/report-access';
+import {customerReport,testGrant,validGrant} from '@/lib/r37/report-access';
 export const runtime='nodejs';
 export async function POST(req:Request){
- if(!previewOnly())return new Response(null,{status:404});
- const origin=req.headers.get('origin');
- if(origin&&origin!==new URL(req.url).origin)return new Response(null,{status:403});
- const owner=req.headers.get('cookie')?.match(/(?:^|;\s*)undon_r37_guest=([a-f0-9-]{36})(?:;|$)/)?.[1];
- if(!owner)return NextResponse.json({error:'열람 정보를 확인할 수 없습니다.'},{status:403});
- try{
-  const body=await req.text();
-  if(body.length>3500000)return new Response(null,{status:413});
-  const data=JSON.parse(body) as {action?:string;sealed?:Envelope};
-  if(data.action!=='test-unlock'||!data.sealed)return NextResponse.json({error:'열람 요청이 올바르지 않습니다.'},{status:403});
-  const report=openReading(data.sealed,owner);
-  const grant=createHmac('sha256',process.env.OPENAI_API_KEY??'')
-   .update('undon-preview-test-unlock:'+owner+':'+report.id).digest('hex');
-  return NextResponse.json({report,grant,edition:'r37',payments:false},{headers:{'Cache-Control':'no-store'}});
- }catch{
-  return NextResponse.json({error:'저장된 원고 열람 정보를 확인하지 못했습니다.'},{status:403});
+ if(process.env.VERCEL_ENV!=='preview'&&process.env.NODE_ENV!=='development')return new Response(null,{status:404});
+ if(req.headers.get('origin')&&req.headers.get('origin')!==new URL(req.url).origin)return new Response(null,{status:403});
+ const signedOwner=await readingOwner(req);if(!signedOwner)return NextResponse.json({error:'READING_ACCESS_DENIED'},{status:403});
+ try{const body=await req.text();if(body.length>2_100_000)return new Response(null,{status:413});const x=JSON.parse(body),{owner,report}=await receiptOwner(req,x.sealed);let grant=x.grant;
+ if(x.action==='test-unlock'){
+  const guest=reviewGuest(req);
+  if(guest&&signedOwner===guest&&owner===guest&&reviewOrigin(req)){
+   // Historical receipt: verify its original owner and grant the exact
+   // existing manuscript. No regeneration, import, overwrite or payment.
+   grant=testGrant(report,owner);
+  }else{
+   const account=(await readingOwner(req,true))!;
+   const imported=owner===account?(await listAccountJobs(account)).find(j=>j.reportId===report.id):await importLegacyReading(account,owner,x.sealed,grant);
+   if(!imported)throw Error('READING_ACCESS_DENIED');
+   await testOrder(account,imported.id);
+   grant=testGrant(report,owner);
+  }
  }
+ else if(x.action!=='read'||!validGrant(grant,report,owner))return NextResponse.json({error:'READING_ACCESS_DENIED'},{status:403});
+ if(x.action==='read'&&signedOwner.startsWith('account:')){const job=(await listAccountJobs(signedOwner)).find(j=>j.reportId===report.id);if(!job||!(await jobSnapshot(signedOwner,job.id)).unlocked)throw Error('READING_ACCESS_DENIED');}
+ return NextResponse.json({report:customerReport(report),grant,payments:false},{headers:{'Cache-Control':'no-store'}});
+ }catch{return NextResponse.json({error:'READING_ACCESS_DENIED'},{status:403});}
 }

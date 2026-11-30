@@ -1,0 +1,409 @@
+{
+  "상품": "연애운",
+  "담당풀이인": {
+    "id": "narin",
+    "name": "나린",
+    "description": "사랑과 인간관계의 숨겨진 이야기를 읽는 역술인. 설렘뿐 아니라 자존심, 질투, 집착, 숨은 욕망, 애정 표현의 모순과 반복되는 관계 문제를 재치 있고 솔직하게 읽는다. 친근하면서 예리하고 때로 뜨끔하거나 웃게 하는 이야기가 매력이다."
+  },
+  "상품방향": {
+    "value": "이성적 매력, 사랑의 기질, 인연과 연애 흐름.",
+    "minimumCharacters": 9000,
+    "recommendedCharacters": "12,000~18,000자",
+    "characterCountBasis": "공백 포함 실제 고객용 전체 풀이 원고이며 무료 미리보기를 포함합니다."
+  },
+  "질문": "현재 솔로입니다. 2027년에 어떤 사람을 언제 어디에서 만날 수 있을지 궁금합니다.",
+  "기준일": "2026-11-29",
+  "관계": null,
+  "출생정보": [
+    {
+      "subject": "A",
+      "date": "1980-07-10",
+      "calendar": "solar",
+      "leap": false,
+      "gender": "남",
+      "hour": 6,
+      "minute": 0,
+      "timePrecision": "two-hour"
+    }
+  ],
+  "대상날짜": "2026-11-29",
+  "대상연도": 2027,
+  "계산된명식": [
+    {
+      "subject": "A",
+      "gender": "남",
+      "knownTime": true,
+      "pillars": [
+        {
+          "pillar": "year",
+          "ganzhi": "庚申",
+          "ganzhiKorean": "경신",
+          "stemHanja": "庚",
+          "branchHanja": "申",
+          "stemElement": "금",
+          "branchElement": "금",
+          "yinYang": {
+            "stem": "양",
+            "branch": "양"
+          },
+          "stem": "편관",
+          "branch": "편관",
+          "hiddenStems": [
+            {
+              "qi": "여기",
+              "stem": "戊",
+              "tenGod": "편재"
+            },
+            {
+              "qi": "중기",
+              "stem": "壬",
+              "tenGod": "편인"
+            },
+            {
+              "qi": "정기",
+              "stem": "庚",
+              "tenGod": "편관"
+            }
+          ],
+          "branchTenGodBasis": "지장간 정기"
+        },
+        {
+          "pillar": "month",
+          "ganzhi": "癸未",
+          "ganzhiKorean": "계미",
+          "stemHanja": "癸",
+          "branchHanja": "未",
+          "stemElement": "수",
+          "branchElement": "토",
+          "yinYang": {
+            "stem": "음",
+            "branch": "음"
+          },
+          "stem": "정인",
+          "branch": "정재",
+          "hiddenStems": [
+            {
+              "qi": "여기",
+              "stem": "丁",
+              "tenGod": "상관"
+            },
+            {
+              "qi": "중기",
+              "stem": "乙",
+              "tenGod": "겁재"
+            },
+            {
+              "qi": "정기",
+              "stem": "己",
+              "tenGod": "정재"
+            }
+          ],
+          "branchTenGodBasis": "지장간 정기"
+        },
+        {
+          "pillar": "day",
+          "ganzhi": "甲申",
+          "ganzhiKorean": "갑신",
+          "stemHanja": "甲",
+          "branchHanja": "申",
+          "stemElement": "목",
+          "branchElement": "금",
+          "yinYang": {
+            "stem": "양",
+            "branch": "양"
+          },
+          "stem": "일간",
+          "branch": "편관",
+          "hiddenStems": [
+            {
+              "qi": "여기",
+              "stem": "戊",
+              "tenGod": "편재"
+            },
+            {
+              "qi": "중기",
+              "stem": "壬",
+              "tenGod": "편인"
+            },
+            {
+              "qi": "정기",
+              "stem": "庚",
+              "tenGod": "편관"
+            }
+          ],
+          "branchTenGodBasis": "지장간 정기"
+        },
+        {
+          "pillar": "hour",
+          "ganzhi": "丁卯",
+          "ganzhiKorean": "정묘",
+          "stemHanja": "丁",
+          "branchHanja": "卯",
+          "stemElement": "화",
+          "branchElement": "목",
+          "yinYang": {
+            "stem": "음",
+            "branch": "음"
+          },
+          "stem": "상관",
+          "branch": "겁재",
+          "hiddenStems": [
+            {
+              "qi": "정기",
+              "stem": "乙",
+              "tenGod": "겁재"
+            }
+          ],
+          "branchTenGodBasis": "지장간 정기"
+        }
+      ],
+      "visibleElementCounts": {
+        "금": 3,
+        "수": 1,
+        "토": 1,
+        "목": 2,
+        "화": 1
+      },
+      "elementCountScope": "천간·지지의 표면 자리 수이며 지장간과 강약 판단을 대신하지 않음",
+      "longCycles": [
+        {
+          "ganzhi": "甲申",
+          "ganzhiKorean": "갑신",
+          "roundedStartAge": 10,
+          "approximateStartDate": "1990-01-11",
+          "until": "2000-01-11",
+          "position": "past",
+          "stemTenGod": "비견",
+          "branchTenGod": "편관"
+        },
+        {
+          "ganzhi": "乙酉",
+          "ganzhiKorean": "을유",
+          "roundedStartAge": 20,
+          "approximateStartDate": "2000-01-11",
+          "until": "2010-01-11",
+          "position": "past",
+          "stemTenGod": "겁재",
+          "branchTenGod": "정관"
+        },
+        {
+          "ganzhi": "丙戌",
+          "ganzhiKorean": "병술",
+          "roundedStartAge": 30,
+          "approximateStartDate": "2010-01-11",
+          "until": "2020-01-11",
+          "position": "past",
+          "stemTenGod": "식신",
+          "branchTenGod": "편재"
+        },
+        {
+          "ganzhi": "丁亥",
+          "ganzhiKorean": "정해",
+          "roundedStartAge": 40,
+          "approximateStartDate": "2020-01-11",
+          "until": "2030-01-11",
+          "position": "current",
+          "stemTenGod": "상관",
+          "branchTenGod": "편인"
+        },
+        {
+          "ganzhi": "戊子",
+          "ganzhiKorean": "무자",
+          "roundedStartAge": 50,
+          "approximateStartDate": "2030-01-11",
+          "until": "2040-01-11",
+          "position": "future",
+          "stemTenGod": "편재",
+          "branchTenGod": "정인"
+        },
+        {
+          "ganzhi": "己丑",
+          "ganzhiKorean": "기축",
+          "roundedStartAge": 60,
+          "approximateStartDate": "2040-01-11",
+          "until": "2050-01-11",
+          "position": "future",
+          "stemTenGod": "정재",
+          "branchTenGod": "정재"
+        },
+        {
+          "ganzhi": "庚寅",
+          "ganzhiKorean": "경인",
+          "roundedStartAge": 70,
+          "approximateStartDate": "2050-01-11",
+          "until": "2060-01-11",
+          "position": "future",
+          "stemTenGod": "편관",
+          "branchTenGod": "비견"
+        },
+        {
+          "ganzhi": "辛卯",
+          "ganzhiKorean": "신묘",
+          "roundedStartAge": 80,
+          "approximateStartDate": "2060-01-11",
+          "until": "2070-01-11",
+          "position": "future",
+          "stemTenGod": "정관",
+          "branchTenGod": "겁재"
+        },
+        {
+          "ganzhi": "壬辰",
+          "ganzhiKorean": "임진",
+          "roundedStartAge": 90,
+          "approximateStartDate": "2070-01-11",
+          "until": "2080-01-11",
+          "position": "future",
+          "stemTenGod": "편인",
+          "branchTenGod": "편재"
+        },
+        {
+          "ganzhi": "癸巳",
+          "ganzhiKorean": "계사",
+          "roundedStartAge": 100,
+          "approximateStartDate": "2080-01-11",
+          "until": "2090-01-11",
+          "position": "future",
+          "stemTenGod": "정인",
+          "branchTenGod": "식신"
+        }
+      ],
+      "luckStart": {
+        "forward": true,
+        "roundedAge": 10,
+        "years": 9,
+        "months": 6,
+        "days": 1,
+        "method": "인접 절까지 3일=1년·1일=4개월, 잔여 환산. 시작일은 달력상 가산한 근사일이며 출생 시각 정밀도에 의존."
+      },
+      "uncertainty": [
+        "BIRTH_IS_TWO_HOUR_WINDOW; cycle start dates are approximate"
+      ]
+    }
+  ],
+  "계산된시기": [
+    {
+      "scope": "month",
+      "from": "2027-01-01T00:00:00+09:00",
+      "until": "2027-01-05T23:10:00+09:00",
+      "year": "丙午",
+      "yearKorean": "병오",
+      "month": "庚子",
+      "monthKorean": "경자"
+    },
+    {
+      "scope": "month",
+      "from": "2027-01-05T23:10:00+09:00",
+      "until": "2027-02-04T10:46:00+09:00",
+      "year": "丙午",
+      "yearKorean": "병오",
+      "month": "辛丑",
+      "monthKorean": "신축"
+    },
+    {
+      "scope": "month",
+      "from": "2027-02-04T10:46:00+09:00",
+      "until": "2027-03-06T04:40:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "壬寅",
+      "monthKorean": "임인"
+    },
+    {
+      "scope": "month",
+      "from": "2027-03-06T04:40:00+09:00",
+      "until": "2027-04-05T09:18:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "癸卯",
+      "monthKorean": "계묘"
+    },
+    {
+      "scope": "month",
+      "from": "2027-04-05T09:18:00+09:00",
+      "until": "2027-05-06T02:25:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "甲辰",
+      "monthKorean": "갑진"
+    },
+    {
+      "scope": "month",
+      "from": "2027-05-06T02:25:00+09:00",
+      "until": "2027-06-06T06:26:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "乙巳",
+      "monthKorean": "을사"
+    },
+    {
+      "scope": "month",
+      "from": "2027-06-06T06:26:00+09:00",
+      "until": "2027-07-07T16:37:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "丙午",
+      "monthKorean": "병오"
+    },
+    {
+      "scope": "month",
+      "from": "2027-07-07T16:37:00+09:00",
+      "until": "2027-08-08T02:27:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "丁未",
+      "monthKorean": "정미"
+    },
+    {
+      "scope": "month",
+      "from": "2027-08-08T02:27:00+09:00",
+      "until": "2027-09-08T05:28:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "戊申",
+      "monthKorean": "무신"
+    },
+    {
+      "scope": "month",
+      "from": "2027-09-08T05:28:00+09:00",
+      "until": "2027-10-08T21:17:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "己酉",
+      "monthKorean": "기유"
+    },
+    {
+      "scope": "month",
+      "from": "2027-10-08T21:17:00+09:00",
+      "until": "2027-11-08T00:39:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "庚戌",
+      "monthKorean": "경술"
+    },
+    {
+      "scope": "month",
+      "from": "2027-11-08T00:39:00+09:00",
+      "until": "2027-12-07T17:38:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "辛亥",
+      "monthKorean": "신해"
+    },
+    {
+      "scope": "month",
+      "from": "2027-12-07T17:38:00+09:00",
+      "until": "2028-01-01T00:00:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미",
+      "month": "壬子",
+      "monthKorean": "임자"
+    },
+    {
+      "scope": "year",
+      "from": "2027-02-04T10:46:00+09:00",
+      "until": "2028-02-04T16:31:00+09:00",
+      "year": "丁未",
+      "yearKorean": "정미"
+    }
+  ]
+}

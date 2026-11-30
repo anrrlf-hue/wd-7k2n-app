@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readResponse} from '../src/lib/r37/brain/runner.ts';
+import {livePreview,FREE_PREVIEW_LIMIT} from '../src/lib/r37/live-preview.ts';
+import {brainInput} from '../src/lib/r37/brain/input.ts';
+import {buildEvidence} from '../src/lib/r37/evidence.ts';
+import {previewReceipt,openArtifact,sealArtifact} from '../src/lib/r37/report-access.ts';
+process.env.OPENAI_API_KEY='unit-test-not-real';
+const events=[{type:'response.output_item.added',item:{type:'message',id:'comment',phase:'commentary'}},{type:'response.output_text.delta',item_id:'comment',delta:'PRIVATE PREAMBLE'},{type:'response.output_item.added',item:{type:'message',id:'final',phase:'final_answer'}},{type:'response.output_text.delta',item_id:'final',delta:'실제 풀이입니다.\n\n'},{type:'response.output_text.delta',item_id:'final',delta:'두 번째 이야기입니다.'},{type:'response.completed',response:{status:'completed'}}];
+const enc=new TextEncoder(),bytes=enc.encode(events.map(e=>'data: '+JSON.stringify(e)+'\n\n').join(''));let at=0;
+const response=new Response(new ReadableStream({pull(c){if(at===bytes.length)return c.close();c.enqueue(bytes.slice(at,at+7));at=Math.min(bytes.length,at+7);}}));
+const out=[];await readResponse(response,e=>out.push(e));assert.equal(out.filter(e=>e.type==='text').at(-1).text,'실제 풀이입니다.\n\n두 번째 이야기입니다.');assert(!JSON.stringify(out).includes('PRIVATE PREAMBLE'));
+const raw=Array.from({length:40},(_,i)=>`이것은 ${i}번째 고객용 풀이 문장입니다. 내용을 계속 이어갑니다.`).join('\n\n');assert(livePreview(raw).length<=FREE_PREVIEW_LIMIT);assert(raw.startsWith(livePreview(raw)));assert.equal(livePreview(raw,true),raw);
+const e=buildEvidence({product:'life',question:'',birth:{date:'1980-07-10',calendar:'solar',leap:false,gender:'남',hour:6,minute:0,timePrecision:'two-hour'}},new Date('2026-11-25T03:00:00Z'));
+const p=JSON.parse(brainInput(e).prompt);assert.deepEqual(p.계산된명식[0].pillars.map(x=>x.ganzhi),['庚申','癸未','甲申','丁卯']);assert(p.계산된시기.length);assert(!p.계산된명식[0].calculationContract);
+const report={id:'r',edition:'v17',product:'life',rawManuscript:raw,manuscript:{title:'t',paragraphs:raw.split('\n\n'),headings:[],previewEnd:30},brain:{trace:['PRIVATE']},conversation:['PRIVATE']};
+const receipt=previewReceipt(report,'owner');assert.equal(receipt.report.rawManuscript,undefined);assert.equal(receipt.report.brain,undefined);assert.equal(receipt.report.manuscript.paragraphs.join('\n\n'),livePreview(raw));assert.throws(()=>openArtifact(receipt.access.sealed,'other'));
+assert.equal(openArtifact(sealArtifact({id:'job'},'owner'),'owner').id,'job');
+console.log(JSON.stringify({streamUtf8Chunks:true,commentaryExcluded:true,freeBoundary:true,ownerEncryption:true,precalculation:true,apiCalls:0}));

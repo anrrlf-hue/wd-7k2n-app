@@ -1,7 +1,7 @@
 import type { BirthInput } from "@/lib/saju";
 import type { FinanceQuestionId } from "@/lib/finance-question";
 import type { SurveyInput } from "@/lib/survey-input";
-import type { PaidExtraAnswers, PaidFinanceResult } from "@/lib/paid-finance-engine";
+import type { PaidExtraAnswers, PaidFinanceResult } from "@/lib/stored-finance-types";
 import type { FinanceRecheckInput, FinanceRecheckResult } from "@/lib/finance-recheck";
 
 export const FINANCE_MANAGEMENT_STORAGE_KEY = "saju-app:finance-management:v1";

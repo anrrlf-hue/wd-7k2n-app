@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';
+import {entranceState as s} from '../src/components/undon-door-state.ts';
+assert.equal(s('loading','playing'),'playing');assert.equal(s('playing','ended'),'finished');assert.equal(s('loading','blocked'),'blocked');assert.equal(s('blocked','retry'),'loading');assert.equal(s('loading','failed'),'failed');assert.equal(s('finished','blocked'),'finished');console.log('UNDON_DOOR_ENTRY_STATE_PASS end gates, autoplay recovery, manual entry; zero API calls');

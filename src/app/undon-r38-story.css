@@ -1,0 +1,14 @@
+/* R38: purely visual framing of the existing R37 GPT manuscript reader; no manuscript edits. */
+main[class*="fortune-shop_reader"]{max-width:900px!important;margin:36px auto!important;padding:0 18px 55px!important}
+main[class*="fortune-shop_reader"]::before{content:"";display:block;height:260px;margin:0 auto 22px;max-width:800px;border-radius:23px;border:1px solid #d6bed4;background-image:linear-gradient(90deg,#31223a4f,#21172807),url("/images/undon-story-master.avif");background-position:center,center 28%;background-size:cover;background-repeat:no-repeat;box-shadow:0 18px 42px #37274224}
+main[class*="fortune-shop_reader"] [class*="fortune-shop_paper"]{text-align:left!important;max-width:790px;margin-inline:auto;background:linear-gradient(145deg,#fffefa,#fff9f4)!important;border:1px solid #e9d8e2!important;box-shadow:0 17px 47px #493a4917!important}
+main[class*="fortune-shop_reader"] [class*="fortune-shop_paper"] h1,main[class*="fortune-shop_reader"] [class*="fortune-shop_paper"] h2{color:#46344e!important;line-height:1.55!important;text-wrap:balance}
+main[class*="fortune-shop_reader"] [class*="fortune-shop_paper"] p{font-size:17px!important;line-height:2!important;text-align:left!important;color:#3d3341!important;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:640px){main[class*="fortune-shop_reader"]{padding:0 10px 28px!important}main[class*="fortune-shop_reader"]::before{height:155px;border-radius:14px;margin:0 0 14px}main[class*="fortune-shop_reader"] [class*="fortune-shop_paper"]{padding:27px 18px 40px!important}main[class*="fortune-shop_reader"] [class*="fortune-shop_paper"] p{font-size:15px!important;line-height:1.9!important}}
+
+/* Home-only male narrator image, independent of production CSS module class hashes. */
+section:has(button[aria-label="이전 대표 상품"]) img[alt="운·돈 안내자"]{
+  background:url('/images/undon-characters-sprite.avif') 0% 100%/500% 200% no-repeat!important;
+  object-fit:none!important;
+  object-position:-10000px -10000px!important;
+}

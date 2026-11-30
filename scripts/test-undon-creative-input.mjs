@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {brainInput,CREATIVE_SYSTEM,RECOMMENDED_CHARACTERS,launchPersonaDescriptions} from '../src/lib/r37/brain/input.ts';
+import {brainInput as originalInput} from '../src/lib/r37/brain/input-data.ts';
+import {buildEvidence} from '../src/lib/r37/evidence.ts';
+import {requestSchema} from '../src/lib/r37/request.ts';
+import {launchProducts} from '../src/lib/r37/launch-policy.ts';
+import {sinsalReferences} from '../src/lib/r37/skills/sinsal.ts';
+import samples from '../src/lib/r37/skills/reference-examples.json' with {type:'json'};
+import skills from '../src/lib/r37/skills/source-excerpts.mjs';
+const A={date:'1980-07-10',calendar:'solar',gender:'남',hour:6,minute:0,timePrecision:'two-hour'},C={date:'1982-04-12',calendar:'solar',gender:'여',hour:null,minute:null,timePrecision:'unknown'};
+const cases=[{product:'life',birth:A},{product:'wealth',birth:A},{product:'year',birth:A},{product:'love',birth:A},{product:'love',birth:A,partner:C},{product:'marriage',birth:A},{product:'marriage',birth:A,partner:C},{product:'reunion',birth:A,partner:C},{product:'compatibility',birth:A,partner:C},{product:'spouse',birth:A,partner:C},{product:'job',birth:A},{product:'business',birth:A},{product:'today',birth:A},{product:'tomorrow',birth:A}];
+assert.equal(Object.keys(RECOMMENDED_CHARACTERS).length,13);
+for(const item of cases){const r=requestSchema.parse({...item,question:'가상 비교 검증용 질문'}),e=buildEvidence(r,new Date('2026-11-29T03:00:00Z')),before=originalInput(e),after=brainInput(e),expected=JSON.parse(before.prompt);
+ assert.equal(after.system,CREATIVE_SYSTEM);const p=launchProducts[item.product];
+ expected.상품방향={value:p.purpose,recommendedCharacters:p.recommendedCharacters,characterCountBasis:'공백 포함 실제 고객용 전체 풀이 원고이며 무료 미리보기를 포함합니다.'};
+ expected.담당풀이인.description=launchPersonaDescriptions[expected.담당풀이인.id];
+ if(expected.계산된명식?.length)expected.검증된신살참고=sinsalReferences(expected.계산된명식,expected.계산된시기);
+ assert.equal(JSON.parse(after.prompt).참고작품,undefined);
+ assert.equal(JSON.parse(after.prompt).전문스킬_참고발췌,undefined);
+ assert.deepEqual(JSON.parse(after.prompt),expected);
+ assert.ok(!after.prompt.includes('minimumCharacters'));
+}
+console.log('UNDON_INPUT_PASS 14 evidence inputs: no automatic sample/skill injection, actual customer data and policy retained');

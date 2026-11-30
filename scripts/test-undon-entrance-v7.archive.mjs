@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const code=fs.readFileSync('public/undon-v2/app.js','utf8');
+function boot(path='/',opts={}){
+ const store=(initial={})=>{const m=new Map(Object.entries(initial));return{getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}};
+ let location=new URL('https://preview.example'+path),seq=0,requests=0;
+ const timers=new Map(),events={},classes=new Set(),mediaEvents={};
+ const button={disabled:false},next={disabled:true},greeting={setAttribute(){}},scene={setAttribute(){}};
+ const video={currentTime:0,played:0,paused:0,addEventListener(n,f){mediaEvents[n]=f},play(){this.played++;return Promise.resolve()},pause(){this.paused++}};
+ const el={classList:{add(...v){v.forEach(x=>classes.add(x))}},querySelector(s){return s.includes('story-enter')?button:s.includes('story-home')?next:s==='.ud2-welcome-scene'?scene:s==='.ud2-welcome-video'?video:s==='.ud2-welcome-greeting'?greeting:null}};
+ const root={dataset:{},_html:'',get innerHTML(){return this._html},set innerHTML(v){this._html=v;classes.clear()},addEventListener(n,f){events[n]=f},querySelector(s){if(s==='.ud2-entrance'&&this._html.includes('ud2-cinematic-entry'))return el;if(s==='.ud2-welcome-video'&&this._html.includes('ud2-welcome-video'))return video;return null},querySelectorAll(){return[]}};
+ const ls=store(opts.local||{}),ss=store(opts.session||{});
+ const ctx={document:{getElementById:id=>id==='undon-rebuild'?root:null,querySelectorAll:()=>[],title:''},window:{addEventListener(){},scrollTo(){},matchMedia:()=>({matches:!!opts.reduced})},URL,Map,Set,localStorage:ls,sessionStorage:ss,history:{replaceState(a,b,p){location=new URL(p,location)},pushState(a,b,p){location=new URL(p,location)}},console,fetch:()=>{requests++;throw Error('Unexpected network call')},setTimeout(f,ms){const i=++seq;timers.set(i,{f,ms});return i},clearTimeout(i){timers.delete(i)},requestAnimationFrame:f=>f()};
+ Object.defineProperty(ctx,'location',{get:()=>location});
+ const instrumented=code.replace('openRoute();\n})();','window.__test={renderManuscriptScenes};openRoute();\n})();');
+ vm.runInNewContext(instrumented,ctx);
+ const click=act=>events.click({target:{closest:s=>s==='a[data-nav]'?null:s==='[data-act]'?{dataset:{act},disabled:false}:null},button:0,preventDefault(){}});
+ const run=ms=>{const entry=[...timers].find(([k,v])=>v.ms===ms);assert.ok(entry,'missing timer '+ms);timers.delete(entry[0]);entry[1].f()};
+ return {root,video,mediaEvents,classes,ss,click,run,next,window:ctx.window,requests:()=>requests};
+}
+const a=boot('/?intro=1');assert.match(a.root.innerHTML,/ud2-entry-door-left/);assert.match(a.root.innerHTML,/seorin-welcome\.mp4/);assert.doesNotMatch(a.root.innerHTML,/ud2-brand|ud2-home-dashboard/);
+a.click('story-enter');assert.ok(a.classes.has('entering'));a.run(1550);assert.ok(a.classes.has('approaching'));assert.equal(a.video.played,1);
+a.video.currentTime=4.7;a.mediaEvents.timeupdate();assert.ok(a.classes.has('greeting'));assert.equal(a.next.disabled,false);a.mediaEvents.ended();a.run(1700);assert.match(a.root.innerHTML,/ud2-home-dashboard/);assert.doesNotMatch(a.root.innerHTML,/ud2-welcome-video|어서 오세요/);
+a.click('story-replay');assert.match(a.root.innerHTML,/ud2-cinematic-entry/);a.click('story-enter');a.click('story-skip-entry');assert.match(a.root.innerHTML,/ud2-home-dashboard/);
+const b=boot('/',{reduced:true});b.click('story-enter');assert.ok(b.classes.has('welcome-still'));assert.ok(b.classes.has('greeting'));assert.equal(b.video.played,0);b.click('story-home');assert.match(b.root.innerHTML,/ud2-home-dashboard/);
+const c=boot('/',{session:{'undon-story-entered-v7':'true'}});assert.match(c.root.innerHTML,/ud2-home-dashboard/);
+const e=boot('/explore/input?item=life');assert.match(e.root.innerHTML,/ud2-chat-layout/);assert.match(e.root.innerHTML,/data-field="name"/);assert.doesNotMatch(e.root.innerHTML,/ud2-motion-video|ud2-welcome-video/);e.click('story-skip');assert.match(e.root.innerHTML,/남성/);
+const f=boot('/explore/design-reading?item=life');assert.match(f.root.innerHTML,/ud2-editorial-paper/);assert.match(f.root.innerHTML,/원고 예시/);f.click('sample-full');assert.match(f.root.innerHTML,/내가 걸어온 길의 의미/);f.click('sample-first');assert.match(f.root.innerHTML,/겉으로 보이는 나/);
+const m={paragraphs:['가','나','다','라','마'],headings:[{beforeParagraph:3,title:'제목'}]};const rendered=f.window.__test.renderManuscriptScenes(m);for(let i=0;i<5;i++){assert.equal((rendered.match(new RegExp('id="ud2-p-'+i+'"','g'))||[]).length,1)}assert.match(rendered,/<h2>제목<\/h2>/);
+for(const x of [a,b,c,e,f])assert.equal(x.requests(),0);
+for(const name of ['approach-start.webp','approach-end.webp','seorin-welcome.mp4'])assert.ok(fs.statSync('public/undon-v2/motion/'+name).size>1000);
+console.log('UNDON_V7_PASS: door timing, walking clip, greeting, home transition, skip/replay, reduced motion, direct chat, sample next/back, original paragraph retention, no model calls.');

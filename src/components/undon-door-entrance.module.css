@@ -1,0 +1,13 @@
+.gate{position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;overflow:hidden;background:#0c1118;display:grid;place-items:center;isolation:isolate;color:#f8edda}
+.scene{position:relative;width:min(100vw,55dvh);height:100dvh;max-height:100dvh;overflow:hidden;background:#0c1118}
+.film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 62%,#07101988 100%)}
+.ready{position:absolute;bottom:calc(9vh + env(safe-area-inset-bottom,0px));left:0;right:0;display:grid;justify-items:center;gap:12px;padding:0 24px;animation:appear .65s ease-out both}
+.enter{display:flex;align-items:center;justify-content:center;gap:28px;min-height:56px;width:min(76vw,280px);box-sizing:border-box;padding:15px 30px;border-radius:9px;border:1px solid #e9d3a0;background:#ead0a0;color:#211c15;text-decoration:none;font-family:inherit;font-size:20px;font-weight:700;letter-spacing:.045em;cursor:pointer;box-shadow:0 6px 28px #0009;position:relative}
+.scene>button.enter{position:absolute;left:50%;bottom:10%;transform:translateX(-50%)}
+.enter:focus-visible{outline:3px solid #fff4c8;outline-offset:5px}
+.enter:hover{background:#f7dfb5}
+.fallback{text-align:center;color:#f2e8d5;font-size:14px;margin:0 0 8px}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.scene{width:100vw}.film{object-fit:cover}.ready{bottom:calc(9dvh + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.ready{animation:none}}

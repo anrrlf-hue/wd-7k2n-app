@@ -1,0 +1,8 @@
+node_modules
+node_modules.previous-link
+.next
+.git
+.env*
+*.tsbuildinfo
+evidence
+docs/homepage-review

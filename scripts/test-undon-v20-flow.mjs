@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+import {storyChapters} from '../src/lib/r37/chapter-layout.mjs';
+const text='내용이 자연스럽게 이어집니다. '.repeat(70);
+const m={title:'나의 책',paragraphs:['# 표지','## 삶의 이야기',text,'### 작은 이야기',text,'## 다음 이야기',text],headings:[]};
+const a=storyChapters(m,'life');assert.equal(a.length,2);assert.equal(a[0].start,0);assert.equal(a[1].end,m.paragraphs.length);assert.equal(a.reduce((n,c)=>n+c.end-c.start,0),m.paragraphs.length);
+const y={title:'신년운세',paragraphs:['# 신년운세','## 한 해의 흐름',text,...Array.from({length:12},(_,i)=>['## '+(i+1)+'월의 흐름',text]).flat(),'## 마지막 이야기',text],headings:[]};
+const b=storyChapters(y,'year');assert(b.length<6);assert.equal(b.reduce((n,c)=>n+c.end-c.start,0),y.paragraphs.length);
+const js=fs.readFileSync('public/undon-v2/app.js','utf8');for(const kind of ['free','offer','checkout','full'])assert(js.includes('data-flow-page="'+kind+'"'));
+assert(!js.includes('document.body.appendChild(el);el.addEventListener'));assert(js.includes('bridge.followLive(context.key,input,onLiveSnapshot)'));assert(js.includes("action:'test-unlock'"));
+console.log('UNDON_V20_ROUTE_AND_LAYOUT_UNIT_PASS');
+await import('./test-undon-creative-input.mjs');
+await import('./test-preview-review-contract.mjs');
+await import('./test-paid-preview-remainder.mjs');
+await import('./test-launch-20261128.mjs');
+await import('./test-entertainment-input.mjs');
+await import('./test-skill-production.mjs');
+await import('./test-monthly-reference.mjs');
+// Paid provider verification is an explicit action, never a build side effect.
+await import('./test-knowledge-extension.mjs');
+await import('./test-large-artifact.mjs');

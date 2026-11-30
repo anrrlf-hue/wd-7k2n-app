@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "source": "existing deployment portrait and gate assets",
+  "files": [
+    {
+      "name": "seorin.webp",
+      "width": 560,
+      "height": 673,
+      "bytes": 64000,
+      "sha256": "52f21004a2f052698734c5b95582f4e1f63b21e227678471332e04590df3dc7e",
+      "alpha": true
+    },
+    {
+      "name": "hyeondam.webp",
+      "width": 560,
+      "height": 642,
+      "bytes": 56784,
+      "sha256": "3c485075427afac3e31ae3f946f4a4e7a1d8c8b27d79a4fd1390b222567bf021",
+      "alpha": true
+    },
+    {
+      "name": "narin.webp",
+      "width": 560,
+      "height": 683,
+      "bytes": 49656,
+      "sha256": "9ac7fe4a588c52b299a050675fd27736ff7f54ca0455a8b5f95b6ce99cb2782a",
+      "alpha": true
+    },
+    {
+      "name": "gangyul.webp",
+      "width": 560,
+      "height": 664,
+      "bytes": 46020,
+      "sha256": "122295c0f991c1c67d5bef365713b88f7e97cc7d9d8d41371d049a404463c1a0",
+      "alpha": true
+    },
+    {
+      "name": "wolseo.webp",
+      "width": 560,
+      "height": 691,
+      "bytes": 63084,
+      "sha256": "b7024d29786f9ae6af8a4ebf5d92554981d85a70b625c17bb5cb7dba9ef1f6e1",
+      "alpha": true
+    },
+    {
+      "name": "door-left.webp",
+      "width": 280,
+      "height": 680,
+      "bytes": 17624,
+      "sha256": "9b9c1d8654964fb91e74f7e44d011367b8ef57747f7a10a1868f715b193c7d62",
+      "alpha": false
+    },
+    {
+      "name": "door-right.webp",
+      "width": 280,
+      "height": 680,
+      "bytes": 15978,
+      "sha256": "47033df418c431c27d76ab6f1d21f70ae5bb6abe6aa86a450d0247cb03cce87b",
+      "alpha": false
+    },
+    {
+      "name": "room.webp",
+      "width": 800,
+      "height": 850,
+      "bytes": 81296,
+      "sha256": "f32d7230128fea31576c63cd7776d0705d103458e68ab3ea2d63fb8970fc8da9",
+      "alpha": false
+    },
+    {
+      "name": "desk.webp",
+      "width": 800,
+      "height": 209,
+      "bytes": 15004,
+      "sha256": "4c08ce85e71a4ebf9ee76227f720a41554a7b303adf5bf1cbf19d5b6a76a8294",
+      "alpha": true
+    }
+  ]
+}

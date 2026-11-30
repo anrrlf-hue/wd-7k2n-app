@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: all 14 sample inputs route through skill discovery and drafting without including sample prose
+ok 1 - all 14 sample inputs route through skill discovery and drafting without including sample prose
+  ---
+  duration_ms: 49.891134
+  type: 'test'
+  ...
+# Subtest: long path preserves the customer-specific plan and prior draft without inserting reference readings
+ok 2 - long path preserves the customer-specific plan and prior draft without inserting reference readings
+  ---
+  duration_ms: 3.147269
+  type: 'test'
+  ...
+# Subtest: source selection works
+ok 3 - source selection works
+  ---
+  duration_ms: 7.976591
+  type: 'test'
+  ...
+# Subtest: two actual orchestration calls, no old manuscripts and probability removed from writing
+ok 4 - two actual orchestration calls, no old manuscripts and probability removed from writing
+  ---
+  duration_ms: 5.277036
+  type: 'test'
+  ...
+# Subtest: AgentWrite dynamic plan and cumulative text
+ok 5 - AgentWrite dynamic plan and cumulative text
+  ---
+  duration_ms: 4.186134
+  type: 'test'
+  ...
+# Subtest: no calls beyond approved budget
+ok 6 - no calls beyond approved budget
+  ---
+  duration_ms: 4.088987
+  type: 'test'
+  ...
+# Subtest: missing key prevents live execution
+ok 7 - missing key prevents live execution
+  ---
+  duration_ms: 0.637741
+  type: 'test'
+  ...
+# Subtest: Responses client request and completion via mock fetch, no network
+ok 8 - Responses client request and completion via mock fetch, no network
+  ---
+  duration_ms: 0.734827
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123.559911

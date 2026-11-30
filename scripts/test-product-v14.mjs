@@ -1,0 +1,20 @@
+import './register-test-typescript.mjs';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {products} from '../src/lib/r37/catalog.ts';
+import {readerPersona} from '../src/lib/r37/reader-persona.ts';
+import {productBrief} from '../src/lib/r37/product-brief.ts';
+import {requestSchema} from '../src/lib/r37/request.ts';
+import {buildEvidence} from '../src/lib/r37/evidence.ts';
+import {drawTarotSpread} from '../src/lib/r37/tarot.ts';
+import {readingTools} from '../src/lib/r37/brain/tools.ts';
+process.env.OPENAI_API_KEY='mock';
+for(const p of Object.keys(products)){assert.ok(readerPersona(p).name);assert.ok(productBrief(p).value);}
+const question='일의 방향',owner='test-owner',d=drawTarotSpread(owner,3,question);
+const r=requestSchema.parse({product:'sajuTarot',birth:{date:'1980-07-10',calendar:'solar',gender:'남',hour:6,minute:0,timePrecision:'exact'},question,tarot:{version:2,spread:3,drawToken:d.drawToken,selections:[1,4,8]}});
+const e=buildEvidence(r,new Date('2026-11-25T00:00:00Z'),owner),ctx=readingTools(e);
+assert.equal((await ctx.execute('get_selected_cards',{})).cards.length,3);
+assert.deepEqual((await ctx.execute('calculate_saju',{subject:'A'})).pillars.map(p=>p.ganzhi),['庚申','癸未','甲申','丁卯']);
+assert.throws(()=>buildEvidence(r,new Date(), 'wrong-owner'));
+for(const p of ['src/lib/r37/brain/runner.ts','src/lib/r37/brain/tools.ts','src/lib/r37/report-access.ts','src/lib/r37/calculation/precise-calendar.ts'])assert.equal(fs.readFileSync(p,'utf8'),fs.readFileSync('../luna-brain-evidence/candidate7/'+p,'utf8'));
+console.log(JSON.stringify({productContracts:Object.keys(products).length,sajuTarotCalculationAndCards:true,ownerProtection:true,runnerToolsStorageCalculationUnchanged:true,apiCalls:0}));

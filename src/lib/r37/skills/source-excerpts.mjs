@@ -1,0 +1,5 @@
+// Selected existing skill excerpts; original vendor source files remain preserved.
+export default {
+ story: "## Core Principle\n\n**Emotional experience first. Setting serves genre, not the reverse.**\n\nA \"sci-fi story\" is not a genre—it's a setting. The genre is what readers feel: wonder, horror, mystery, drama. Start with the emotional experience you want to create, then choose setting elements that enhance it.",
+ cliche: "Identify what the element must accomplish, separate from form.\n- What plot requirements does it satisfy?\n- What character development does it enable?\n- What information does it convey to readers?\n- What emotional experience does it create?\n\nEnsure the element is tailored to your specific characters.\n- Given their professional skills, what would they uniquely notice?\n- Given their psychology, how would they uniquely respond?\n- Could you swap in a different character and it works the same? (Bad sign)\n\nFollow implications forward.\n- What events does this enable or require?\n- How does this change relationships?\n- What story potential does this create?"
+};

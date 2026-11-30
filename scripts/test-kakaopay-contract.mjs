@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {kakaoPayTest,verifiedState} from '../src/lib/commerce/kakaopay-test.ts';
+const order={id:'synthetic-order',ownerId:'synthetic-account',tid:'synthetic-tid',amount:19800};
+const body={cid:'TC0ONETIME',tid:order.tid,partner_order_id:order.id,partner_user_id:order.ownerId,amount:{total:19800},status:'SUCCESS_PAYMENT'};
+assert.equal(verifiedState(order,body).state,'approved');
+for(const change of [{tid:'wrong'},{partner_user_id:'other'},{amount:{total:1}},{cid:'LIVE'}])assert.throws(()=>verifiedState(order,{...body,...change}),/VERIFICATION/);
+assert.equal(verifiedState(order,{...body,status:'PART_CANCEL_PAYMENT',canceled_amount:{total:1000}}).state,'partially_refunded');
+assert.equal(verifiedState(order,{...body,status:'CANCEL_PAYMENT',canceled_amount:{total:19800}}).state,'refunded');
+assert.equal(verifiedState(order,{...body,status:'FAIL_PAYMENT'}).state,'failed');
+assert.equal(verifiedState(order,{...body,status:'QUIT_PAYMENT'}).state,'cancelled');
+assert.throws(()=>verifiedState(order,{...body,status:'CANCEL_PAYMENT',canceled_amount:{total:1}}));
+process.env.VERCEL_ENV='production';process.env.KAKAOPAY_TEST_ENABLED='true';assert.throws(()=>kakaoPayTest(),/NOT_ENABLED/);
+process.env.VERCEL_ENV='preview';process.env.KAKAOPAY_TEST_SECRET_KEY='synthetic-not-a-key';let calls=0;
+const client=kakaoPayTest(async(url,init)=>{calls++;assert.equal(JSON.parse(init.body).cid,'TC0ONETIME');return Response.json(body);});
+await client.approve(order,'synthetic-token');assert.equal(calls,1);
+let failures=0;const failing=kakaoPayTest(async()=>{failures++;return new Response(null,{status:503});});
+await assert.rejects(()=>failing.approve(order,'synthetic-token'));assert.equal(failures,1);
+console.log('KAKAOPAY_CONTRACT_MOCK_PASS: identity/amount verification, full/partial refund, cancel/failure, Production disabled, no auto retry. Provider calls: 0. Real integration remains unverified.');
