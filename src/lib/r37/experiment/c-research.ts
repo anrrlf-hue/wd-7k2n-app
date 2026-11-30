@@ -12,11 +12,12 @@ import {sinsalReferences} from '../skills/sinsal';
 import {subjectFacts} from '../brain/tools';
 import type {BrainResult,BrainContext} from '../brain/types';
 
-export const cIds=['c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review','c3-love-study','c3-love-write','c3-love-review','c3-wealth-study','c3-wealth-write','c3-wealth-review','c4-love-write','c4-love-review','c4-wealth-write','c4-wealth-review','c5-love-study','c5-love-write','c5-love-review','c5-wealth-study','c5-wealth-write','c5-wealth-review','c6-love-study','c6-love-write','c6-love-review','c6-wealth-study','c6-wealth-write','c6-wealth-review','c7-love-write','c7-love-review','c7-wealth-write','c7-wealth-review'] as const;
+export const cIds=['c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review','c3-love-study','c3-love-write','c3-love-review','c3-wealth-study','c3-wealth-write','c3-wealth-review','c4-love-write','c4-love-review','c4-wealth-write','c4-wealth-review','c5-love-study','c5-love-write','c5-love-review','c5-wealth-study','c5-wealth-write','c5-wealth-review','c6-love-study','c6-love-write','c6-love-review','c6-wealth-study','c6-wealth-write','c6-wealth-review','c7-love-write','c7-love-review','c7-wealth-write','c7-wealth-review','c8-love-write','c8-wealth-write'] as const;
 export type CId=typeof cIds[number];
 export const isCId=(id:string):id is CId=>(cIds as readonly string[]).includes(id);
 export function previousCIds(id:CId):CId[]{
  const prefix=id.slice(0,id.lastIndexOf('-'));
+ if(id.startsWith('c8-'))return [prefix.replace('c8-','c6-')+'-study' as CId];
  if(id.startsWith('c7-')){
   const base=prefix.replace('c7-','c6-');
   return id.endsWith('-write')?[base+'-study' as CId]:[base+'-study' as CId,prefix+'-write' as CId,base+'-write' as CId];
@@ -49,6 +50,15 @@ export function purchaseValueInstruction(product:'love'|'wealth'){
  const v=purchaseValues[product];
  return commonPurchaseValues+'\n이 상품의 무료 필수 내용: '+v.free+'\n이 상품의 유료 필수 내용: '+v.paid+'\n이번 시험의 권장 분량(공백 포함 실제 고객용 표시 글자 수): 무료 '+v.freeRange+', 유료 추가 '+v.paidRange+', 전체 '+v.totalRange+'. 무료·본편 구분만 기존 시스템이 인식할 수 있게 ## 무료 미리보기 및 ## 본편 제목으로 표시하고 그 안의 구성과 순서는 자유롭게 정합니다. 이 항목들을 기계적으로 하나씩 나열하거나 분량을 채우기 위해 반복하지 말고 실제로 각각의 구매 가치를 충족하는 자연스러운 역술 작품을 쓰세요. 간명 노트에 해당 소재가 부족하다면 명식과 기존 자료·도구를 자유롭게 다시 살펴 새로운 해석을 발견하세요.';
 }
+// C8: user-approved product-specific values replace C7-specific values for this trial only.
+export const c8Values={
+ wealth:{concept:'타고난 돈복을 제대로 알고 그 돈복을 활용해 경제적 삶을 바꾼다.',free:'돈에 관한 사회적 가면과 실제 내면. 돈에 대한 욕망과 양면성. 타고난 재물 성향과 스타일. 부자가 될 자질과 타고난 돈복. 돈을 버는 능력과 모으는 능력. 내가 가진 가장 특별한 재물복. 돈이 새어나가는 이유와 치명적인 약점. 좋은 재물운이 찾아와도 놓치는 이유.',paid:'역술적으로 읽히는 재물의 크기와 부의 수준. 구체적으로 어떤 일을 해야 돈이 되는가. 월급, 사업, 부동산, 전문기술 등 자신에게 어울리는 재물의 형태. 재물운의 황금기와 전환점. 언제 어떤 돈과 관련된 사건이 생길 운인가. 재물 귀인의 모습과 특징, 만남의 시기와 계기. 횡재운과 뜻밖의 수입. 손재수의 시기와 구체적인 사건. 돈복을 활용하기 위해 지금부터 실제로 해야 할 행동. 자신의 팔자를 제대로 활용했을 때 달라지는 경제적 삶.',hook:'앞으로 얼마나 큰 재물을 형성할 운인지, 언제 어떤 돈복이 찾아오고 어떻게 활용할지 궁금해지도록 한다. 재물운의 좋고 나쁨만 설명하지 말고 재물의 규모와 형태까지 구체적으로 풀이한다. 정확한 미래 재산 액수를 계산한 것처럼 제시하지 않는다.'},
+ love:{concept:'나의 매력을 제대로 알고 찾아오는 사랑을 놓치지 않는다.',free:'사회적 가면과 실제 내면. 겉과 속이 다른 연애 성향. 이성이 바라보는 나의 모습. 자신도 몰랐던 이성적 매력. 사랑에 대한 숨겨진 욕망. 내가 가진 가장 특별한 애정복. 본능적으로 끌리는 이성의 스타일. 연애에서의 치명적인 단점. 좋은 인연을 놓치는 이유.',paid:'미래 인연의 얼굴, 체형, 외모와 인상. 상대의 옷차림, 스타일, 분위기와 말투. 성격과 취향. 나이 차이와 어울리는 직업 및 활동 분야에 관한 역술적 예측. 만남의 구체적인 시기와 장소. 어떤 사건을 계기로 만나게 되는가. 첫 만남의 생생한 장면. 누가 먼저 관심을 보이고 어떻게 가까워지는가. 사랑이 발전하는 과정. 귀인·도화·홍염 등에서 발견되는 특별한 인연운. 깊은 사랑과 결혼으로 이어지는 흐름. 피해야 할 인연. 인연을 만나기 위해 언제 어디에 가서 무엇을 해야 하는가. 자신의 팔자를 활용하여 만들어갈 수 있는 사랑.',hook:'앞으로 만날 사람이 어떤 모습이며 언제, 어디서, 어떻게 사랑이 시작될지 궁금해지도록 한다.'}
+} as const;
+export function c8Instruction(product:'love'|'wealth'){
+ const v=c8Values[product],r=purchaseValues[product];
+ return commonPurchaseValues+'\n이번 상품의 콘셉트: '+v.concept+'\n무료 '+r.freeRange+': '+v.free+'\n무료의 마지막: '+v.hook+'\n유료 추가 '+r.paidRange+': '+v.paid+'\n전체 권장 '+r.totalRange+'. 공백 포함 실제 고객용 표시 글자 수 기준. 무료와 본편은 ## 무료 미리보기 및 ## 본편 제목으로만 구분하여 기존 분리 기능을 사용합니다. 구간별 목표를 각각 고려하고 반복해서 분량을 채우지 않습니다.\n사주 계산은 정확하게, 역술적 예측은 과감하게, 미래 사건은 구체적으로, 행동 제안은 실질적으로 작성합니다. 예측이 적중하지 않을 가능성을 이유로 구체적인 예측 자체를 회피하지 않습니다. 실제 사주팔자에서 발견한 역술적 의미를 바탕으로 상상력과 추론력을 발휘하여 미래의 사건과 인물을 생생하게 발전시킵니다. 예측과 확인된 사실은 구분하되 반복적인 해명, 경고, 면책 문구로 작품의 재미를 떨어뜨리지 않습니다. 필수 내용은 고객에게 반드시 답해야 할 궁금증입니다. 고정 목차나 문장 작성 공식이 아닙니다. GPT가 추가로 발견한 재미있는 이야기는 자유롭게 작성합니다. 현재 알려지지 않은 실제 고객 사실과 계산값을 꾸며내지 않으며, 미래 인연의 구체적인 모습은 명리적 상징을 발전시킨 가능성으로 표현합니다. 귀인·횡재 등 해당 근거가 약한 경우 억지로 만들어내지 않습니다. 기존 간명 노트는 참고 자료이므로 새 소재가 필요하면 기존 자료와 도구를 자유롭게 사용합니다.';
+}
 export function onDemandInput(e:ReturnType<typeof buildEvidence>,full:ReturnType<typeof improvedInput>){
  if(!('subjects' in e))return full;
  const periods=full.계산된시기.filter((p:{scope:string})=>p.scope!=='month');
@@ -62,7 +72,8 @@ export async function runCStage(id:CId,prior:Prior[],key:string){
  const product=id.includes('-love-')?'love':'wealth',request=cases[product],e=buildEvidence(request,new Date(fixedDate),'synthetic'),data=improvedInput(e);
  const study=id.endsWith('-study'),write=id.endsWith('-write'),stage=study?'study':write?'write':'review';
  const discovery=/^c[56]-/.test(id);
- const productValueTrial=id.startsWith('c7-');
+ const concreteTrial=id.startsWith('c8-');
+ const productValueTrial=id.startsWith('c7-')||concreteTrial;
  const shortTrial=id.startsWith('c4-')||discovery||productValueTrial;
  const onDemand=id.startsWith('c3-')||shortTrial;
  // C2 and all previous records remain intact. Only C3 defers monthly facts.
@@ -87,11 +98,12 @@ export async function runCStage(id:CId,prior:Prior[],key:string){
  const enriched={...inputData,상품방향:{...inputData.상품방향,recommendedCharacters:recommended},간명연구노트:note,상품분량:{minimum:launchProducts[product].minimumCharacters,recommended}};
 
  if(write){
-  const writerSystem=productValueTrial?trialWritingSystem+'\n\n'+purchaseValueInstruction(product):trialWritingSystem;
+  const writerSystem=productValueTrial?trialWritingSystem+'\n\n'+(concreteTrial?c8Instruction(product):purchaseValueInstruction(product)):trialWritingSystem;
   const r=await produceReading({data:enriched,system:writerSystem,context:{...context,continuationSystem:writerSystem+'\n현재는 동일한 작품의 이어쓰기 호출입니다. 앞의 작품과 간명 노트를 참고하여 아직 발전시키지 않은 의미와 이야기를 자유롭게 이어가세요.',continuationPrompt:'동일 작품의 새로운 이야기를 이어서 완성해 주세요.'},key,signal});
   const raw=r.text,preview=livePreview(raw,false,product);
   return {stage,request,data,referenceDate:fixedDate,system:writerSystem,manuscript:raw,previewText:preview,paidRemainder:raw.slice(preview.length),characters:manuscriptCharacters(raw),previewCharacters:manuscriptCharacters(preview),authoredBoundary:authoredPreviewEnd(raw)??null,trace:r.trace,production:r.production,usage:usage(r),budget:reportBudget(),model:r.providerModel};
  }
+ if(concreteTrial)throw Error('C8_WRITE_ONLY');
  const draft=prior[1];if(!draft?.manuscript||draft.previewText===undefined||draft.paidRemainder===undefined)throw Error('MANUSCRIPT_REQUIRED');
  if(draft.previewText+draft.paidRemainder!==draft.manuscript||JSON.stringify(draft.data)!==JSON.stringify(data))throw Error('DRAFT_INPUT_CHANGED');
  const compare=shortTrial?prior[2]:undefined;
