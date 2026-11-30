@@ -36,7 +36,8 @@ export async function runBrain(args:{system:string;input:Item[];context:BrainCon
  for(let turn=1;turn<=12;turn++){
   if(signal.aborted)throw failure('OPENAI_REQUEST_TIMEOUT',total);
   args.context.beforeCall?.();
-  const request:Item={model:'gpt-6-luna',reasoning:{effort:'high'},...(process.env.VERCEL_ENV==='preview'&&process.env.LUNA_TEXT_VERBOSITY==='high'?{text:{verbosity:'high'}}:{}),...(args.context.outputFormat?{text:{format:args.context.outputFormat}}:{}),store:false,stream:true,input:[{role:'developer',content:args.system},...history],tools:args.context.tools,tool_choice:'auto',include:['reasoning.encrypted_content','web_search_call.action.sources','file_search_call.results','code_interpreter_call.outputs']};
+  const settings=args.context.requestSettings;const verbosity=settings?.verbosity??(process.env.VERCEL_ENV==='preview'&&process.env.LUNA_TEXT_VERBOSITY==='high'?'high':undefined);const textSettings={...verbosity?{verbosity}:{},...args.context.outputFormat?{format:args.context.outputFormat}:{}};
+  const request:Item={model:'gpt-6-luna',reasoning:{effort:settings?.effort??'high',...settings?.summary?{summary:settings.summary}:{}},...Object.keys(textSettings).length?{text:textSettings}:{},store:false,stream:true,input:[{role:'developer',content:args.system},...history],tools:args.context.tools,tool_choice:'auto',include:['reasoning.encrypted_content','web_search_call.action.sources','file_search_call.results','code_interpreter_call.outputs']};
   args.context.onProgress?.({type:'started',turn});let response:Response;
   const requestStartedMs=Date.now()-started;total.calls++;total.usageComplete=false;
   try{response=await(args.fetcher??fetch)('https://api.openai.com/v1/responses',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+args.key},body:JSON.stringify(request),signal});}catch{throw failure('OPENAI_REQUEST_UNAVAILABLE',total);}
@@ -53,6 +54,7 @@ export async function runBrain(args:{system:string;input:Item[];context:BrainCon
   const long=u.input_tokens>272000;
   total.tokenCostUSD+=(((u.input_tokens-cached-write)*.10+cached*.01+(write-w12)*.125+w12*.25)*(long?2:1)+u.output_tokens*.50*(long?1.5:1))/1e6;
   const output=(payload.output??[]) as Item[];
+  args.context.onProviderUsage?.({tokenCostUSD:(((u.input_tokens-cached-write)*.10+cached*.01+(write-w12)*.125+w12*.25)*(long?2:1)+u.output_tokens*.50*(long?1.5:1))/1e6,toolCostUSD:output.some(item=>item.type==='code_interpreter_call')?null:output.filter(item=>item.type==='web_search_call').length*.01+output.filter(item=>item.type==='file_search_call').length*.0025});
   for(const item of output){const type=String(item.type);if(type.endsWith('_call'))total.toolCounts[type]=(total.toolCounts[type]??0)+1;}
   const record:Turn={requestStartedMs,headersMs,request:auditCopy(request) as Item,response:auditCopy(payload) as Item,elapsedMs:Date.now()-started,tools:[]};trace.push(record);
   if(payload.status!=='completed')throw Object.assign(failure('OPENAI_INCOMPLETE_RESPONSE',total),{trace});

@@ -28,7 +28,7 @@ export async function produceReading(args:{data:Record<string,unknown>;system:st
  try{
   for(;;){
    const prefix=manuscript;
-   const result=await runBrain({system,input,context:{...context,history,beforeCall,outputFormat:undefined,onProgress:e=>{
+   const result=await runBrain({system:prefix?(context.continuationSystem??system):system,input,context:{...context,history,beforeCall,outputFormat:undefined,onProgress:e=>{
     if(e.type==='text'){const t=partialMarker(e.text??'');args.context.onProgress?.({...e,text:prefix+(prefix&&t?'\n\n':'')+t});}
     else args.context.onProgress?.(e);
    }},key:args.key,fetcher:args.fetcher,signal:args.signal});
@@ -40,7 +40,7 @@ export async function produceReading(args:{data:Record<string,unknown>;system:st
    stages.push({stage:prefix?'continue':'write',call:results.length,id:result.responseId,model:result.providerModel,chars:count(text),authorRequestedContinuation:more,usage:{inputTokens:result.inputTokens,outputTokens:result.outputTokens,cachedInputTokens:result.cachedInputTokens,reasoningTokens:result.reasoningTokens,calls:result.calls,elapsedMs:result.elapsedMs,tokenCostUSD:result.tokenCostUSD,toolCostUSD:result.toolCostUSD}});
    if(!more)break; // Word counts are external measurement, never the continuation trigger.
    history=result.history;
-   input=[{role:'user',content:'요청하신 대로 같은 작품을 이어서 집필해 주세요.'}];
+   input=[{role:'user',content:context.continuationPrompt??'요청하신 대로 같은 작품을 이어서 집필해 주세요.'}];
   }
  }catch(e){throw Object.assign(e as Error,{production:{stages,completed:false,characters:count(manuscript),minimum,minimumMet:count(manuscript)>=minimum,target,targetMet:count(manuscript)>=target},trace:results.flatMap(r=>r.trace).concat((e as {trace?:BrainResult['trace']}).trace??[]),usage:{calls:actualCalls,elapsedMs:Date.now()-started,tokenCostUSD:results.reduce((s,r)=>s+r.tokenCostUSD,0),partial:true}});}
  const last=results.at(-1)!;

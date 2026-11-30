@@ -177,3 +177,47 @@ export async function startJob(owner:string,r:ReadingRequest,history:Item[],rece
  })();
  return{id,work,coalesced:false};
 }
+
+/** Fixed synthetic candidate trials; no caller-supplied prompt or product. Never enabled in Production. */
+export async function experimentRecord(owner:string,id:import('./experiment/candidates').ExperimentId,action:'read'|'start'){
+ if(process.env.VERCEL_ENV!=='preview'||owner.startsWith('account:'))throw Error('PREVIEW_ONLY');
+ const {experimentIds,designCandidate,compareCandidate}=await import('./experiment/candidates');
+ if(!experimentIds.includes(id))throw Error('UNKNOWN_EXPERIMENT');
+ const b=await bucket(),path=objectPath(owner,ownerJobKey(owner,'undon-candidates-20261130:'+id));
+ const read=async()=>{const r=await b.download(path);return r.error?null:openArtifact<Record<string,unknown>>(JSON.parse(await r.data.text()),owner);};
+ const existing=await read();if(existing)return{value:existing};
+ if(action==='read')return{value:{state:'not-started'}};
+ if(id!=='design'){
+  const designPath=objectPath(owner,ownerJobKey(owner,'undon-candidates-20261130:design'));
+  const d=await b.download(designPath);
+  if(d.error)throw Error('DESIGN_REQUIRED');
+  const design=openArtifact<{state:string;result?:{candidate:string}}>(JSON.parse(await d.data.text()),owner);
+  if(design.state!=='complete'||!design.result?.candidate)throw Error('DESIGN_REQUIRED');
+ }
+ const claimed=await b.upload(path,JSON.stringify(sealArtifact({state:'running',id,startedAt:Date.now()},owner)),{contentType:'application/json',upsert:false});
+ if(claimed.error){const record=await read();if(record)return{value:record};throw Error('EXPERIMENT_STORAGE_UNAVAILABLE');}
+ const work=async()=>{
+  let value:Record<string,unknown>;
+  try{
+   const key=process.env.OPENAI_API_KEY;if(!key)throw Error('OPENAI_NOT_CONFIGURED');
+   let result:unknown;
+   if(id==='design'){
+    const sourceId='YrPuLwAPJYxmOIGu6OjB9gzY56ZqKv5AC-Ru0oMzkKo';
+    const p=await launchEvidence(owner,sourceId),report=p.report;if(!report||report.id!=='ade69de7-36f1-44b3-988b-12e52579c195'||!report.brain?.trace?.length)throw Error('FIXTURE_NOT_AVAILABLE');
+    const t=report.brain.trace[0].request as {input:Array<{role:string;content:string}>};
+    const interviewRecord=await b.download(objectPath(owner,sourceId)+'.developer-diagnostic-20261130-v1');
+    const interview=interviewRecord.error?null:openArtifact<{answer?:string}>(JSON.parse(await interviewRecord.data.text()),owner).answer??null;
+    result=await designCandidate({original:t.input.find(x=>x.role==='developer')!.content,input:t.input.find(x=>x.role==='user')!.content,manuscript:report.rawManuscript??'',priorUsage:report.usage,production:report.brain.production,interview},key);
+   }else{
+    const designPath=objectPath(owner,ownerJobKey(owner,'undon-candidates-20261130:design'));
+    const d=await b.download(designPath);if(d.error)throw Error('DESIGN_REQUIRED');
+    const design=openArtifact<{state:string;result:{candidate:string}}>(JSON.parse(await d.data.text()),owner);
+    result=await compareCandidate(id,design.result.candidate,key);
+   }
+   value={state:'complete',id,completedAt:Date.now(),result};
+  }catch(e){const error=e as Error&{trace?:unknown;usage?:unknown;production?:unknown;provider?:unknown};value={state:'failed',id,error:error.message,trace:error.trace,usage:error.usage,production:error.production,provider:error.provider,completedAt:Date.now()};}
+  const saved=await b.upload(path,JSON.stringify(sealArtifact(value,owner)),{contentType:'application/json',upsert:true});
+  if(saved.error)throw Error('EXPERIMENT_RESULT_SAVE_FAILED');
+ };
+ return{value:{state:'running',id},work};
+}

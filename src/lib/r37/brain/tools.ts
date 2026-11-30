@@ -1,4 +1,5 @@
 import {z} from 'zod';
+import {relationshipFacts} from '../calculation/relations';
 import {calculatedPeriods,calculatedSubject} from '../calculation/precise-calendar';
 import type {buildEvidence} from '../evidence';
 import {palmRetakeDetails} from '../calculation/openai-writing/writer';
@@ -9,7 +10,7 @@ export function subjectFacts(s:ReturnType<typeof calculatedSubject>){
  return {subject:s.label,gender:s.gender,knownTime:s.knownTime,pillars:s.pillars,visibleElementCounts:s.visibleElementCounts,elementCountScope:s.elementCountScope,longCycles:s.longCycles,luckStart:s.luckStart,uncertainty:s.uncertainty};
 }
 const fn=(name:string,description:string,properties:Item,required:string[],deferred=false):Item=>({type:'function',name,description,strict:true,parameters:{type:'object',properties,required,additionalProperties:false},...deferred?{defer_loading:true}:{}});
-export function readingTools(e:Evidence):BrainContext{
+export function readingTools(e:Evidence,includeRelations=false):BrainContext{
  const subjects='subjects' in e?e.subjects:[];
  const tools:Item[]=[{type:'web_search'},{type:'code_interpreter',container:{type:'auto',memory_limit:'1g'}}];
  const stores=(process.env.LUNA_KNOWLEDGE_STORE_IDS??'').split(',').filter(x=>/^vs_[a-zA-Z0-9]+$/.test(x));
@@ -23,12 +24,12 @@ export function readingTools(e:Evidence):BrainContext{
  if(tools.some(t=>t.defer_loading))tools.push({type:'tool_search'});
  return {tools,async execute(name,args){
   if(name==='calculate_saju'){
-   const a=z.object({subject:z.string()}).strict().parse(args),s=subjects.find(x=>x.label===a.subject);if(!s)throw Error('SUBJECT_ACCESS_DENIED');return subjectFacts(s);
+   const a=z.object({subject:z.string()}).strict().parse(args),s=subjects.find(x=>x.label===a.subject);if(!s)throw Error('SUBJECT_ACCESS_DENIED');return includeRelations?{...subjectFacts(s),관계계산:relationshipFacts([s],[])}:subjectFacts(s);
   }
   if(name==='calculate_periods'){
    const a=z.object({scope:z.enum(['year','day']),date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/)}).strict().parse(args),year=Number(a.date.slice(0,4));
    if(year<1901||year>2047||!Number.isFinite(Date.parse(a.date))||new Date(a.date).toISOString().slice(0,10)!==a.date)throw Error('CALENDAR_RANGE');
-   if(!subjects.length)throw Error('TOOL_NOT_AVAILABLE');return calculatedPeriods(a.scope==='day'?'today':'year',a.date,year);
+   if(!subjects.length)throw Error('TOOL_NOT_AVAILABLE');const periods=calculatedPeriods(a.scope==='day'?'today':'year',a.date,year);return includeRelations?{periods,관계계산:relationshipFacts(subjects,periods)}:periods;
   }
   if(name==='get_selected_cards'){z.object({}).strict().parse(args);if(!e.card)throw Error('TOOL_NOT_AVAILABLE');return e.card;}
   if(name==='request_palm_retake'&&e.palm){const retake=palmRetakeDetails(args);if(!retake)throw Error('INVALID_RETAKE');throw Object.assign(Error('PALM_PHOTO_RETAKE_REQUIRED'),{code:'PALM_PHOTO_RETAKE_REQUIRED',retake});}

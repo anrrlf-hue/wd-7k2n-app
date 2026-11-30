@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {calculatedSubject,calculatedPeriods} from '../src/lib/r37/calculation/precise-calendar.ts';
+import {relationshipFacts,relations,twelveStage,voidBranches} from '../src/lib/r37/calculation/relations.ts';
+const s=calculatedSubject({date:'1978-12-22',gender:'남',calendar:'solar',leap:false,hour:2,minute:0,timePrecision:'two-hour'},'A','2026-11-30');
+assert.deepEqual(s.pillars.map(p=>p.ganzhi),['戊午','甲子','戊午','癸丑']);
+assert.equal(s.longCycles.find(c=>c.position==='current').ganzhi,'己巳');
+const periods=[...calculatedPeriods('wealth','2026-11-30',2027),...calculatedPeriods('wealth','2026-11-30',2033).slice(0,1)];
+const f=relationshipFacts([s],periods).subjects[0];
+const at=y=>f.periods.find(p=>p.from.startsWith(String(y)));
+const has=(p,t,k)=>p.overlaps.some(c=>c.relations.some(r=>r.type===t&&r.pattern===k));
+assert.ok(has(at(2027),'충','丑未'));
+assert.ok(has(at(2029),'삼합','巳酉丑'));
+assert.ok(has(at(2031),'충','巳亥'));assert.ok(has(at(2031),'방합','亥子丑'));
+assert.ok(has(at(2033),'천간합','戊癸'));
+assert.deepEqual(voidBranches('甲子'),['戌','亥']);assert.deepEqual(voidBranches('甲戌'),['申','酉']);
+assert.equal(twelveStage('甲','亥'),'장생');assert.equal(twelveStage('乙','午'),'장생');assert.equal(twelveStage('戊','寅'),'장생');assert.equal(twelveStage('辛','子'),'장생');
+assert.equal(relations([{id:'A',ganzhi:'戊午'}]).some(r=>r.pattern==='午午'),false);
+assert.equal(relations([{id:'A',ganzhi:'戊午'},{id:'B',ganzhi:'庚午'}]).filter(r=>r.pattern==='午午').length,1);
+assert.equal(relations([{id:'A',ganzhi:'己巳'},{id:'B',ganzhi:'己酉'}]).some(r=>r.type==='삼합'),false);
+const unknown=calculatedSubject({date:'1993-04-18',gender:'unknown',calendar:'solar',leap:false,hour:null,minute:null,timePrecision:'unknown'},'B','2026-11-30');
+assert.equal(relationshipFacts([unknown],periods).subjects[0].natal.some(n=>n.id==='원국.hour'),false);
+const boundary=relationshipFacts([s],[{scope:'month',from:'2034-01-06T00:00:00+09:00',until:'2034-02-04T00:00:00+09:00',year:'癸丑',yearKorean:'계축',month:'乙丑',monthKorean:'을축'}]).subjects[0].periods[0];
+assert.equal(boundary.overlaps.length,2);
+console.log('RELATION_FACTS_PASS: known fixture 2027/2029/2031/2033; void, stages, self-punishment, full triad, unknown hour, cycle boundary');
+
