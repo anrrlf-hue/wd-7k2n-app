@@ -12,7 +12,8 @@ import {CANDIDATE_ONE} from './candidate-one';
 import type {ReadingRequest} from '../request';
 import type {BrainContext} from '../brain/types';
 
-export const experimentIds=['design','p1-love','p2-love','p1-wealth','p2-wealth'] as const;
+export const candidateIds=['design','p1-love','p2-love','p1-wealth','p2-wealth'] as const;
+export const experimentIds=[...candidateIds,'c2-love-study','c2-love-write','c2-love-review','c2-wealth-study','c2-wealth-write','c2-wealth-review'] as const;
 export type ExperimentId=typeof experimentIds[number];
 export const fixedDate='2026-11-30T12:00:00+09:00';
 export const cases:Record<'love'|'wealth',ReadingRequest>={
@@ -46,7 +47,7 @@ export async function designCandidate(source:{original:string;input:unknown;manu
  const l=limit();const r=await runBrain({system:designSystem,input:[{role:'user',content:JSON.stringify({...source,independentFindings:'관계 계산 부재, 즉시 집필, 특정 예시 복제 가능성, 풀이인 상세 설명 축소, developer 역할 충돌, 자율 도구 미사용, 이어쓰기 고착, 조기 종료, 실제 medium verbosity. 이 원인들은 증거와 가설로 구분한다.'})}],context:{tools:[],execute:async()=>{throw Error('TOOL_NOT_ALLOWED')},requestSettings:{effort:'xhigh',verbosity:'high',summary:'auto'},beforeCall:l.beforeCall,onProviderUsage:l.onProviderUsage},key,signal:AbortSignal.timeout(270000)});
  return {candidate:r.text,trace:r.trace,usage:{calls:r.calls,tokenCostUSD:r.tokenCostUSD,toolCostUSD:r.toolCostUSD,reasoningTokens:r.reasoningTokens,inputTokens:r.inputTokens,outputTokens:r.outputTokens,elapsedMs:r.elapsedMs},budget:l.report()};
 }
-export async function compareCandidate(id:Exclude<ExperimentId,'design'>,candidateTwo:string,key:string){
+export async function compareCandidate(id:Exclude<typeof candidateIds[number],'design'>,candidateTwo:string,key:string){
  const product=id.endsWith('love')?'love':'wealth',request=cases[product],e=buildEvidence(request,new Date(fixedDate),'synthetic'),data=improvedInput(e);
  const system=id.startsWith('p1')?CANDIDATE_ONE:candidateTwo;
  if(!system.trim())throw Error('CANDIDATE_NOT_READY');

@@ -182,17 +182,25 @@ export async function startJob(owner:string,r:ReadingRequest,history:Item[],rece
 export async function experimentRecord(owner:string,id:import('./experiment/candidates').ExperimentId,action:'read'|'start'){
  if(process.env.VERCEL_ENV!=='preview'||owner.startsWith('account:'))throw Error('PREVIEW_ONLY');
  const {experimentIds,designCandidate,compareCandidate}=await import('./experiment/candidates');
+ const {isCId,previousCIds,runCStage}=await import('./experiment/c-research');
  if(!experimentIds.includes(id))throw Error('UNKNOWN_EXPERIMENT');
  const b=await bucket(),path=objectPath(owner,ownerJobKey(owner,'undon-candidates-20261130:'+id));
  const read=async()=>{const r=await b.download(path);return r.error?null:openArtifact<Record<string,unknown>>(JSON.parse(await r.data.text()),owner);};
  const existing=await read();if(existing)return{value:existing};
  if(action==='read')return{value:{state:'not-started'}};
- if(id!=='design'){
+ if(id!=='design'&&!isCId(id)){
   const designPath=objectPath(owner,ownerJobKey(owner,'undon-candidates-20261130:design'));
   const d=await b.download(designPath);
   if(d.error)throw Error('DESIGN_REQUIRED');
   const design=openArtifact<{state:string;result?:{candidate:string}}>(JSON.parse(await d.data.text()),owner);
   if(design.state!=='complete'||!design.result?.candidate)throw Error('DESIGN_REQUIRED');
+ }
+ const prior:Parameters<typeof runCStage>[1]=[];
+ if(isCId(id))for(const previous of previousCIds(id)){
+  const d=await b.download(objectPath(owner,ownerJobKey(owner,'undon-candidates-20261130:'+previous)));
+  if(d.error)throw Error('PREVIOUS_STAGE_REQUIRED');
+  const record=openArtifact<{state:string;result:Parameters<typeof runCStage>[1][number]}>(JSON.parse(await d.data.text()),owner);
+  if(record.state!=='complete'||!record.result)throw Error('PREVIOUS_STAGE_REQUIRED');prior.push(record.result);
  }
  const claimed=await b.upload(path,JSON.stringify(sealArtifact({state:'running',id,startedAt:Date.now()},owner)),{contentType:'application/json',upsert:false});
  if(claimed.error){const record=await read();if(record)return{value:record};throw Error('EXPERIMENT_STORAGE_UNAVAILABLE');}
@@ -201,7 +209,8 @@ export async function experimentRecord(owner:string,id:import('./experiment/cand
   try{
    const key=process.env.OPENAI_API_KEY;if(!key)throw Error('OPENAI_NOT_CONFIGURED');
    let result:unknown;
-   if(id==='design'){
+   if(isCId(id))result=await runCStage(id,prior,key);
+   else if(id==='design'){
     const sourceId='YrPuLwAPJYxmOIGu6OjB9gzY56ZqKv5AC-Ru0oMzkKo';
     const p=await launchEvidence(owner,sourceId),report=p.report;if(!report||report.id!=='ade69de7-36f1-44b3-988b-12e52579c195'||!report.brain?.trace?.length)throw Error('FIXTURE_NOT_AVAILABLE');
     const t=report.brain.trace[0].request as {input:Array<{role:string;content:string}>};
