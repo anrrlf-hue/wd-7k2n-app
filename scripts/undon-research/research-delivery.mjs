@@ -164,11 +164,11 @@ export function projectCreativeInput(input){
 export function withResearchDelivery(call){
  return async (key,system,input,schema,max,tag,model,effort)=>{
   if(scope(tag)&&input?.questionResearch){
-   const projected=projectResearchInput(input),compact=projectResearchSchema(schema,input);
-   const prompt=system+'\n[연구 전달 규격] 기존 모든 질문을 실제 비교·선정한다. 이미 original의 reading/support/limits 및 comparison에 기록한 원전 판정과 이유를 답마다 다시 풀어 쓰지 않는다. basis는 프로그램이 그 원래 문장을 그대로 연결한다. 원문 번호, 실제 선택·비교·반대 조건을 명확히 남기되 필요한 결정만 한 번씩 작성한다. 고객용 해답·specifics·customerReason은 각각 그대로 작성한다. 관련된 실제 자료를 비교하고 선택하지 않은 자료의 전문을 재출력하지 않는다.';
-   const r=await call(key,prompt,projected.input,compact.schema,max,tag,model,effort);
+   const projected=directResearchPacket(input),compact=projectResearchSchema(schema,input),formation=enforceFormationRecords(compact.schema,input);
+   const prompt=system+'\n[연구 전달 규격] 기존 모든 질문을 실제 비교·선정한다. 이미 original의 reading/support/limits 및 comparison에 기록한 원전 판정과 이유를 답마다 다시 풀어 쓰지 않는다. basis는 프로그램이 그 원래 문장을 그대로 연결한다. 원문 번호, 실제 선택·비교·반대 조건을 명확히 남기되 필요한 결정만 한 번씩 작성한다. 고객용 해답·specifics·customerReason은 각각 그대로 작성한다. 관련된 실제 자료를 비교하고 선택하지 않은 자료의 전문을 재출력하지 않는다. partial은 실제 support와 limits가 둘 다 있는 판정이다. 둘 중 하나가 없는 자료를 partial로 억지 분류하지 않는다. 원래 literal core가 있는 원천의 reading은 프로그램이 동일한 값을 복원한다.';
+   const r=await call(key,prompt,projected.input,formation.schema,max,tag,model,effort);
    if(r.error||!r.parsed)return {...r,input,researchDeliveryAudit:{...projected.audit,derivedBasisQuestions:compact.removed,providerInput:r.input}};
-   try{return {...r,input,parsed:compact.restore(r.parsed),researchDeliveryAudit:{...projected.audit,derivedBasisQuestions:compact.removed}}}
+   try{return {...r,input,parsed:compact.restore(formation.restore(r.parsed)),researchDeliveryAudit:{...projected.audit,derivedBasisQuestions:compact.removed,statusVariants:formation.statusVariants,coreVariants:formation.coreVariants}}}
    catch(e){return {...r,input,error:'RESEARCH_DELIVERY_RESTORE',deliveryError:e.message,researchDeliveryAudit:projected.audit}}
   }
   if(tag==='newyear-free-creative-plan'){
@@ -178,4 +178,107 @@ export function withResearchDelivery(call){
   }
   return call(key,system,input,schema,max,tag,model,effort);
  };
+}
+
+// Direct source cards replace catalog path lookup plus repeated document bodies
+// in the model request. The original input remains the validator's authority.
+export function directResearchPacket(input){
+ const p=projectResearchInput(input);
+ if(!p.audit)return p;
+ const q=p.input.questionResearch,c=p.input.context;
+ const values=new Map(c.facts.map(f=>[f.id,{original:f.text,parsed:json(f.text)??f.text}]));
+ const remaining=new Map([...values].map(([id,v])=>[id,clone(v.parsed)]));
+ const resolve=(v,path)=>path.reduce((a,k)=>a?.[k],v);
+ const cards=q.catalog.map(e=>{
+  const raw=resolve(values.get(e.factId)?.parsed,e.path);
+  if(raw===undefined)throw Error('SOURCE_PATH_MISSING:'+e.ref);
+  const meta=omit(e,['path','guide','passageId','label','meaningGroup']);
+  if(e.meaningGroup&&e.meaningGroup!==e.ref)meta.meaningGroup=e.meaningGroup;
+  if(e.label&&e.label!==e.sourceTerm&&e.label!==e.core&&!e.sourceTerm)meta.label=e.label;
+  // The source value and original reference number occur together, once.
+  // Original source paths and full provenance remain in the canonical packet.
+  let value=raw;
+  if(e.kind==='passage'&&isObj(raw))value=omit(raw,['id','passageId','startLine','endLine','revision','sourceRevision','sourceSha256','textSha256','excerptSha256','sourceUrl','url','topicMatches']);
+  return {...meta,value};
+ });
+ for(const e of q.catalog){
+  if(!e.path.length)continue;
+  const obj=remaining.get(e.factId);
+  if(obj&&typeof obj==='object'){
+   const parent=resolve(obj,e.path.slice(0,-1));
+   if(parent&&typeof parent==='object'){
+    const k=e.path.at(-1);
+    if(Array.isArray(parent))parent[k]=null;else delete parent[k];
+   }
+  }
+ }
+ function prune(v){
+  if(Array.isArray(v))return v.every(x=>x===null)?undefined:v.map(x=>prune(x)??null);
+  if(!isObj(v))return v;
+  return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,prune(x)]).filter(([,x])=>x!==undefined));
+ }
+ c.facts=Object.fromEntries([...remaining].map(([id,v])=>[id,prune(v)]));
+ const byRef=new Map(cards.map(x=>[x.ref,x]));
+ q.symbolContexts=(q.symbolContexts??[]).map(s=>({...s,...(Array.isArray(s.sourceReadings)?{sourceReadings:s.sourceReadings.map(r=>{
+  const card=byRef.get(r.sourceRef??r.ref),v=card?.value,t=typeof v==='string'?v:v?.text;
+  if(typeof t!=='string'||typeof r.paragraph!=='string')return r;
+  const start=t.indexOf(r.paragraph);
+  return start<0?r:{...r,paragraph:{sourceRef:card.ref,startUtf16:start,endUtf16:start+r.paragraph.length}};
+ })}:{})}));
+ q.tasks=Object.fromEntries(Object.entries(q.tasks).map(([id,t])=>[id,JSON.stringify(t.primaryRefs)===JSON.stringify(t.focusRefs)?{...omit(t,['focusRefs']),focusRefsEqualPrimary:true}:t]));
+ q.catalog=cards;
+ p.input.researchDeliveryNotation+=' 이번 전달에서 context.facts는 사실 ID별 자료 사전이다. questionResearch.catalog 각 행의 number/ref와 value는 원래 해당 원천 값이며 문헌·관측·후보를 직접 읽을 수 있다. facts 사전에서 catalog로 이동한 값은 중복하지 않았다. focusRefsEqualPrimary이면 focusRefs와 primaryRefs는 같다. sourceReadings의 UTF-16 범위는 같은 catalog.value의 원문 내 위치다. referenceOrder와 evidenceIdOrder는 원래 순서다. 원천 선택과 비교는 직접 수행한다.';
+ p.audit.directCards=cards.length;p.audit.directPacketBytes=bytes(p.input);
+ return p;
+}
+function enforceFormationRecords(schema,input){
+ const catalog=input?.questionResearch?.catalog??[];
+ const knownCore=catalog.filter(x=>text(x.core)).map(x=>x.number);
+ const coreSet=new Set(knownCore);
+ const ids=new Map(catalog.map(x=>[x.number,x]));
+ const result=clone(schema);
+ let statusVariants=0,coreVariants=0;
+ const cond=(shape,required)=>{
+  if(!shape?.properties?.refNumbers)return shape;
+  const full=clone(shape);full.properties.refNumbers.minItems=1;
+  if(required)return full;
+  const empty=clone(shape);empty.properties.refNumbers.maxItems=0;empty.properties.condition={type:'string',enum:['']};
+  return {anyOf:[empty,full]};
+ };
+ const transform=node=>{
+  if(Array.isArray(node))return node.map(transform);
+  if(!isObj(node))return node;
+  const p=node.properties;
+  if(p?.sourceNumber&&p?.status?.enum&&p?.reading&&p?.support&&p?.limits){
+   const possible=p.sourceNumber.enum??catalog.map(x=>x.number);
+   const fixed=possible.filter(n=>coreSet.has(n)),rest=possible.filter(n=>!coreSet.has(n));
+   const variants=[];
+   for(const status of p.status.enum){
+    const v=clone(node);v.properties.status={type:'string',enum:[status]};
+    v.properties.support=cond(p.support,status==='established'||status==='partial');
+    v.properties.limits=cond(p.limits,status==='partial'||status==='not-established');
+    statusVariants++;
+    if(fixed.length){
+     const a=clone(v);a.properties.sourceNumber={...p.sourceNumber,enum:fixed};delete a.properties.reading;a.required=a.required.filter(x=>x!=='reading');variants.push(a);coreVariants++;
+    }
+    if(rest.length){const a=clone(v);a.properties.sourceNumber={...p.sourceNumber,enum:rest};variants.push(a);}
+    if(!possible.length)variants.push(v);
+   }
+   if(variants.length)return {anyOf:variants};
+  }
+  return Object.fromEntries(Object.entries(node).map(([k,v])=>[k,transform(v)]));
+ };
+ const restore=raw=>{
+  const x=clone(raw);
+  const visit=v=>{
+   if(Array.isArray(v)){v.forEach(visit);return}
+   if(!isObj(v))return;
+   if(Number.isInteger(v.sourceNumber)&&v.purpose!=='reference-only'&&v.status&&!Object.hasOwn(v,'reading')){
+    const core=ids.get(v.sourceNumber)?.core;if(!text(core))throw Error('MISSING_LITERAL_CORE:'+v.sourceNumber);v.reading=core;
+   }
+   Object.values(v).forEach(visit);
+  };visit(x);return x;
+ };
+ const compiled=transform(result);
+ return {schema:compiled,restore,statusVariants,coreVariants};
 }
