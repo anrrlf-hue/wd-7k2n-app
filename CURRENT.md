@@ -17,6 +17,17 @@
 과거 GitHub에만 남아 있던 비활성 이미지/음원은 보존한다. 이미 최신 실행 소스에서 제거된 구형 템플릿·해석 엔진은 되살리지 않으며 Git 이력에서 보존한다.
 
 
+## 최신 작업 기준 — 2026-12-14 대표 지시: 첫 4개 수정 원복 (/strict)
+
+**이 항목이 아래의 실험·후속 수정 기록보다 우선한다.**
+
+- 대표 지시: 처음 수정한 4개 파일의 변경은 이미 실패하여 사용하지 말라고 한 방식의 반복이므로 원복한다.
+- 연구 코드 기준을 최초 corefix 이전 원본으로 복귀: `D:/UndonResearch/undon-recovery49-joint-research-20261214`, 보존 배포 `dpl_HTkR8dDHt6PFUQAMqjTRqpfHwugP`. 해당 원본은 최초 수정 전 생성한 source-manifest.json의 SHA256 275/275 일치, 불일치 0건을 이번에 직접 확인했다.
+- 원복 대상 4개는 app/api/products/ 아래 engine.mjs, research-evidence.mjs, research-wire.mjs, strict-writing-review.mjs. 이 네 파일 모두 원본 해시와 일치한다. 기존 원본을 그대로 사용하며 새 복사본·새 배포를 만들지 않는다.
+- 첫 corefix 및 이를 기반으로 한 parallel-corefix, recovered-corefix, numberfix, numberfix-replay 후보와 그 변경을 더 이상 개발 기준으로 사용하지 않는다. 시험 증거만 보존하며 승인 없이 다시 이관하거나 재적용하지 않는다. 별도 후속 후보의 검증 통과 여부도 채택 근거로 사용하지 않는다.
+- 실제 소스는 처음부터 분리된 시험 폴더/Preview에 변경되었으므로 기존 원본과 운영본에는 덮어쓰기된 코드가 없었다. GitHub develop의 후속 변경은 CURRENT.md 기록뿐임을 비교 확인. 고정 검수 별칭은 `dpl_Bb5ARJSMxRPnjDWehnmo6fezk7U7` 그대로임을 확인했다. main·Production·기존 운영 및 원본 미변경, 새 API 호출 0회.
+- 원복은 최초 수정 전 연구 기준으로 돌아가는 조치이며 그 원본의 기존 시간·비용·상품 품질 문제까지 해결되었다는 의미가 아니다. 승인된 기존 명리 기술·상품 구성·필수 해답·Luna Low·20~30초 목표 유지. 아래 이력은 감사용이며 작업 재개 지시로 읽지 않는다.
+
 ## 2026-12-14 작업공간 복귀 (/strict)
 
 - 이 문서가 지정한 기존 `develop`과 기존 Vercel `saju-app`, 고정 검수 주소를 단일 작업·통합 기준으로 복구한다. Production과 main은 변경하지 않는다.
