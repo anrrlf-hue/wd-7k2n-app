@@ -164,11 +164,11 @@ export function projectCreativeInput(input){
 export function withResearchDelivery(call){
  return async (key,system,input,schema,max,tag,model,effort)=>{
   if(scope(tag)&&input?.questionResearch){
-   const projected=directResearchPacket(input),compact=projectResearchSchema(schema,input),formation=enforceFormationRecords(compact.schema,input);
-   const prompt=system+'\n[연구 전달 규격] 기존 모든 질문을 실제 비교·선정한다. 이미 original의 reading/support/limits 및 comparison에 기록한 원전 판정과 이유를 답마다 다시 풀어 쓰지 않는다. basis는 프로그램이 그 원래 문장을 그대로 연결한다. 원문 번호, 실제 선택·비교·반대 조건을 명확히 남기되 필요한 결정만 한 번씩 작성한다. 고객용 해답·specifics·customerReason은 각각 그대로 작성한다. 관련된 실제 자료를 비교하고 선택하지 않은 자료의 전문을 재출력하지 않는다. partial은 실제 support와 limits가 둘 다 있는 판정이다. 둘 중 하나가 없는 자료를 partial로 억지 분류하지 않는다. 원래 literal core가 있는 원천의 reading은 프로그램이 동일한 값을 복원한다.';
+   const projected=semanticResearchInput(input),compact=projectResearchSchema(schema,input),gifts=fixedGiftResults(compact.schema),formation=enforceFormationRecords(gifts.schema,input);
+   const prompt=system+'\n[연구 전달 규격] 기존 모든 질문을 실제 비교·선정한다. 이미 original의 reading/support/limits 및 comparison에 기록한 원전 판정과 이유를 답마다 다시 풀어 쓰지 않는다. basis는 프로그램이 그 원래 문장을 그대로 연결한다. 원문 번호, 실제 선택·비교·반대 조건을 명확히 남기되 필요한 결정만 한 번씩 작성한다. 고객용 해답·specifics·customerReason은 각각 그대로 작성한다. 관련된 실제 자료를 비교하고 선택하지 않은 자료의 전문을 재출력하지 않는다. partial은 실제 support와 limits가 둘 다 있는 판정이다. 둘 중 하나가 없는 자료를 partial로 억지 분류하지 않는다. 원래 literal core가 있는 원천의 reading은 프로그램이 동일한 값을 복원한다. F01.openingGift의 livedJoy와 F02.yearTreasure의 reward는 해당 질문 giftDecision.changedLife에 실제 삶의 결실을 한 번만 결정한다. 프로그램이 같은 결정값을 원래 필수 칸에 복원한다.';
    const r=await call(key,prompt,projected.input,formation.schema,max,tag,model,effort);
    if(r.error||!r.parsed)return {...r,input,researchDeliveryAudit:{...projected.audit,derivedBasisQuestions:compact.removed,providerInput:r.input}};
-   try{return {...r,input,parsed:compact.restore(formation.restore(r.parsed)),researchDeliveryAudit:{...projected.audit,derivedBasisQuestions:compact.removed,statusVariants:formation.statusVariants,coreVariants:formation.coreVariants}}}
+   try{return {...r,input,parsed:compact.restore(gifts.restore(formation.restore(r.parsed))),researchDeliveryAudit:{...projected.audit,derivedBasisQuestions:compact.removed,statusVariants:formation.statusVariants,coreVariants:formation.coreVariants,linkedGiftResults:gifts.links}}}
    catch(e){return {...r,input,error:'RESEARCH_DELIVERY_RESTORE',deliveryError:e.message,researchDeliveryAudit:projected.audit}}
   }
   if(tag==='newyear-free-creative-plan'){
@@ -282,4 +282,101 @@ function enforceFormationRecords(schema,input){
  };
  const compiled=transform(result);
  return {schema:compiled,restore,statusVariants,coreVariants};
+}
+
+// Chart-conditioned retrieval of actual table rows: no guessed interpretation.
+// Preserve all matched rows, all their favorable/unfavorable clauses, and all
+// narrative passages when the table/observation cannot be matched precisely.
+function trimLookupRows(row,chart,annual){
+ if(!text(row.text)||!chart?.pillars)return null;
+ const h=row.heading??'',lines=row.text.split(/\r?\n/u);
+ const ps=[...Object.values(chart.pillars),...annual].filter(x=>typeof x==='string'&&/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/u.test(x));
+ if(ps.length<4)return null;
+ const stems=new Set(ps.map(x=>x[0])),branches=new Set(ps.map(x=>x[1]));
+ const yearDay=new Set([chart.pillars.year?.[1],chart.pillars.day?.[1]].filter(Boolean));
+ let wanted=null;
+ if(h.endsWith('十干体象全篇'))wanted=stems;
+ else if(h.endsWith('十二支体象选要'))wanted=branches;
+ else if(h.includes('桃花星查法'))wanted=yearDay;
+ if(wanted){
+  const table=lines.filter(x=>/^\s*\|/u.test(x));
+  if(table.length!==lines.filter(x=>x.trim()).length||table.length<4)return null;
+  const data=table.slice(2),key=x=>x.split('|')[1]?.replace(/\*/gu,'').trim();
+  if(!data.every(x=>/^[甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥]$/u.test(key(x)??'')))return null;
+  const retained=data.filter(x=>wanted.has(key(x)));
+  if(!retained.length||retained.length===data.length)return null;
+  return {text:[...table.slice(0,2),...retained].join('\n'),removed:data.length-retained.length,kind:'actual-chart-table-rows'};
+ }
+ if(h.endsWith('大运周期')&&/^每步大运管十年。\s*[\r\n]+排列示例/u.test(row.text)){
+  return {text:'每步大运管十年。',removed:1,kind:'other-chart-calculation-example'};
+ }
+ return null;
+}
+export function semanticResearchInput(input){
+ const p=projectResearchInput(input);if(!p.audit)return p;
+ const c=p.input.context,q=p.input.questionResearch;
+ const audit=p.audit;audit.technicalTablesOmitted=0;audit.lookupRowsOmitted=0;audit.lookupExcerpts=[];
+ const annual=[];
+ for(const f of c.facts.filter(f=>/BAZI-Y\d+$|YEAR-COMPARISON$/u.test(f.id))){
+  const v=json(f.text);
+  for(const k of ['annualPillar','cyclePillar','pillar','cycle'])if(typeof v?.[k]==='string')annual.push(v[k]);
+  for(const k of ['before','after'])for(const a of ['pillar','cycle'])if(typeof v?.[k]?.[a]==='string')annual.push(v[k][a]);
+ }
+ for(const f of c.facts){
+  const v=json(f.text);if(!v||!isObj(v))continue;
+  if(/-OM-/u.test(f.id)&&v.nativeFinding?.values){
+   const values=v.nativeFinding.values;
+   // In these evaluated star lookups the result includes actual matches or
+   // an explicit absence. Static lookup tables and repeated observed pillars
+   // add no new interpretation; all actual match records and status stay.
+   if(v.nativeFinding.topic==='symbolic-stars'&&Array.isArray(values.matches)&&text(values.symbolicStar)){
+    for(const k of ['observedPillars','anchors','pairTable','tableRows'])if(Object.hasOwn(values,k)){delete values[k];audit.technicalTablesOmitted++;}
+   }
+   // The underlying actual result, alternatives, conditions, and school
+   // remain; only identical comparison labels used in the implementation
+   // are duplicated by the result statement and its actual values.
+   const cmp=v.nativeFinding.comparison;
+   if(isObj(cmp)&&Object.keys(cmp).every(k=>['methodId','subjectKey','outcomeKey'].includes(k))){
+    if(cmp.methodId===v.method){delete cmp.methodId;audit.technicalTablesOmitted++;}
+   }
+   f.text=JSON.stringify(v);
+  }
+  if(f.id.endsWith('-BAZI-REFERENCES')&&Array.isArray(v.rows)){
+   const chart=c.charts?.find(x=>f.id.startsWith(x.id+'-'));
+   v.rows=v.rows.map(row=>{
+    const cut=trimLookupRows(row,chart,annual);if(!cut)return row;
+    audit.lookupRowsOmitted+=cut.removed;audit.lookupExcerpts.push({factId:f.id,id:row.id,kind:cut.kind,before:row.text.length,after:cut.text.length,removed:cut.removed});
+    return {...row,text:cut.text,excerptNotice:'같은 원문 표의 실제 명식/대상 운과 일치하는 행만 제공; 각 행의 긍정·반대 조건은 그대로 유지. 전체 원본은 서버에 보존.'};
+   });
+   f.text=JSON.stringify(v);
+  }
+ }
+ // Primary/focus routing is preserved. If exactly identical, keep one list.
+ q.tasks=Object.fromEntries(Object.entries(q.tasks).map(([id,t])=>[id,eqArray(t.primaryRefs,t.focusRefs)?{...omit(t,['focusRefs']),focusRefsEqualPrimary:true}:t]));
+ q.catalog=q.catalog.map(e=>{
+  const r={...e};if(r.passageId)delete r.passageId;
+  if(r.label===r.sourceTerm||r.label===r.core)delete r.label;
+  if(r.kind===r.sourceRole)delete r.sourceRole;
+  return r;
+ });
+ p.input.researchDeliveryNotation+=' 실제로 계산된 신살의 matches와 status 및 학파별 판정은 유지한다. 동일 표의 다른 명식용 조회 행과 순수 계산 사례만 제외한다. sourceRole이 생략된 원천은 kind와 같다. focusRefsEqualPrimary이면 focusRefs와 primaryRefs는 정확히 동일하다.';
+ audit.semanticBytes=bytes(p.input);return p;
+}
+function eqArray(a,b){return Array.isArray(a)&&Array.isArray(b)&&JSON.stringify(a)===JSON.stringify(b);}
+function fixedGiftResults(schema){
+ const fields={'F01.openingGift':'livedJoy','F02.yearTreasure':'reward'};
+ const s=clone(schema),links=[];
+ for(const [id,field] of Object.entries(fields)){
+  const q=s.properties?.questionReviews?.properties?.[id],a=s.properties?.answers?.properties?.[id]?.properties?.specifics;
+  if(!q?.properties?.giftDecision?.properties?.changedLife||!a?.properties?.[field])continue;
+  delete a.properties[field];a.required=a.required.filter(k=>k!==field);links.push({id,field});
+ }
+ return {schema:s,links,restore:raw=>{
+  const out=clone(raw);
+  for(const {id,field} of links){
+   const v=out.questionReviews?.[id]?.giftDecision?.changedLife;
+   if(!text(v)||!out.answers?.[id]?.specifics)throw Error('MISSING_GIFT_RESULT:'+id);
+   out.answers[id].specifics[field]=v;
+  }return out;
+ }};
 }
