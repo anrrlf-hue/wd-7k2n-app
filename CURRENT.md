@@ -78,3 +78,9 @@
 - 실제 원고 1,754자, 허용1,568~2,310자 통과. 필수 연구 답 6개 생성, 원고 증거 5/6, F03.differentLife QUOTE_MISMATCH. structureEligible=false, formatEligible=false, contentEvidenceEligible=false. F01 관계의 변화와 F02 귀인의 보호·전화위복 소재 구분은 개선됐으나 F02의 구체 난관·지원 부족, F03와 F02 선정 복 연결 약함, F01 표현 반복. 원국 천을귀인이 2027년에 가장 특별한 복이 되는 근거 충분성 독립 미검증. 구매 가치 합격 아님.
 - 실제 응답 원본/원고/측정/manifest/배포 기록: 원본 작업 폴더 evidence-corefix/live-newyear-A/free.response.json, free.md, free.measurement.json, source-manifest.json, deployment.json. 응답 SHA256 eb69d18f1a6e39e069507de1021ca3a15243d5528e8b5bfd03df8d0c0d71c905.
 - 판정: 실생성 완료, 제한적 시간/비용 개선, 목표·상품 형식/내용 FAIL. 채택·운영 통합하지 않음. 다음 핵심은 원천·필수 결정값 보존 전제에서 중복 연구 출력의 실제 축소 및 선행 의존 관계만 유지하는 병렬 실행(이번 변경 미포함), F03 원고 증거/복 연결 해결. 추가 유료 시험 미실시. 최신 후보의 코드가 develop에 통합된 것은 아니며 이번 커밋은 기록만 갱신.
+
+
+### 수정 대상과 실제 변경 파일의 구분
+- 이전 창이 발견한 6개 주요 문제 위치는 research-evidence.mjs 4곳, engine.mjs 1곳, strict-writing-review.mjs 1곳이다. provider-payload.mjs 및 별도 research-delivery 실험은 실패 이력이지 그 수정본을 재사용하라는 승인이 아니다.
+- 후속 corefix가 실제 변경한 4개 파일은 research-evidence.mjs, research-wire.mjs, strict-writing-review.mjs, engine.mjs이다. 네 번째 파일 research-wire.mjs는 후속 담당자의 결정값 복원 구현이며, 이전 창의 provider-payload.mjs 실패 수정과 동일하지 않다. 기존 실패 모듈 재사용 여부 및 실제 변경의 타당성은 소스 대조로 확인할 사항이다. 파일 수만으로 승인 범위 준수 또는 위반을 확정하지 않는다.
+- corefix에서 단일 연구 호출 순서는 그대로이고 병렬화는 미실시, 연구 출력량도 감소하지 않았다. 기존 6개 문제의 해결 완료가 아니다. 실제 원고는 생성됐으나 서버51.133초, 형식/내용 FAIL이므로 미채택 상태 유지. 이 정정은 기록만 보완하며 기존 코드의 원복·삭제·추가 수정은 하지 않는다.
