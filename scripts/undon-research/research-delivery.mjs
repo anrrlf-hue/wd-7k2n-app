@@ -187,7 +187,7 @@ export function directResearchPacket(input){
  if(!p.audit)return p;
  const q=p.input.questionResearch,c=p.input.context;
  const values=new Map(c.facts.map(f=>[f.id,{original:f.text,parsed:json(f.text)??f.text}]));
- const remaining=new Map([...values].map(([id,v])=>[id,clone(v.parsed)]));
+ const remaining=new Map([...values].map(([id,v])=>[id,clone(v.parsed)])),moved=Symbol('source-card');
  const resolve=(v,path)=>path.reduce((a,k)=>a?.[k],v);
  const cards=q.catalog.map(e=>{
   const raw=resolve(values.get(e.factId)?.parsed,e.path);
@@ -208,12 +208,13 @@ export function directResearchPacket(input){
    const parent=resolve(obj,e.path.slice(0,-1));
    if(parent&&typeof parent==='object'){
     const k=e.path.at(-1);
-    if(Array.isArray(parent))parent[k]=null;else delete parent[k];
+    if(Array.isArray(parent))parent[k]=moved;else delete parent[k];
    }
   }
  }
  function prune(v){
-  if(Array.isArray(v))return v.every(x=>x===null)?undefined:v.map(x=>prune(x)??null);
+  if(v===moved)return undefined;
+  if(Array.isArray(v))return v.length&&v.every(x=>x===moved)?undefined:v.map(x=>prune(x)??null);
   if(!isObj(v))return v;
   return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,prune(x)]).filter(([,x])=>x!==undefined));
  }
@@ -250,7 +251,7 @@ function enforceFormationRecords(schema,input){
   if(!isObj(node))return node;
   const p=node.properties;
   if(p?.sourceNumber&&p?.status?.enum&&p?.reading&&p?.support&&p?.limits){
-   const possible=p.sourceNumber.enum??catalog.map(x=>x.number);
+   const possible=(p.sourceNumber.enum??catalog.map(x=>x.number)).filter(n=>ids.has(n));
    const fixed=possible.filter(n=>coreSet.has(n)),rest=possible.filter(n=>!coreSet.has(n));
    const variants=[];
    for(const status of p.status.enum){
