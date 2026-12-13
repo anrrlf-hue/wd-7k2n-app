@@ -354,12 +354,13 @@ export function semanticResearchInput(input){
  // Primary/focus routing is preserved. If exactly identical, keep one list.
  q.tasks=Object.fromEntries(Object.entries(q.tasks).map(([id,t])=>[id,eqArray(t.primaryRefs,t.focusRefs)?{...omit(t,['focusRefs']),focusRefsEqualPrimary:true}:t]));
  q.catalog=q.catalog.map(e=>{
-  const r={...e};if(r.passageId)delete r.passageId;
+  const r={...e};
   if(r.label===r.sourceTerm||r.label===r.core)delete r.label;
   if(r.kind===r.sourceRole)delete r.sourceRole;
   return r;
  });
  p.input.researchDeliveryNotation+=' 실제로 계산된 신살의 matches와 status 및 학파별 판정은 유지한다. 동일 표의 다른 명식용 조회 행과 순수 계산 사례만 제외한다. sourceRole이 생략된 원천은 kind와 같다. focusRefsEqualPrimary이면 focusRefs와 primaryRefs는 정확히 동일하다.';
+ const used=new Set();const walk=x=>{if(!x||typeof x!=='object')return;if(typeof x.sharedCalculation==='string')used.add(x.sharedCalculation);Object.values(x).forEach(walk)};for(const f of c.facts)walk(json(f.text));if(c.sharedCalculations)c.sharedCalculations=Object.fromEntries(Object.entries(c.sharedCalculations).filter(([id])=>used.has(id)));
  audit.semanticBytes=bytes(p.input);return p;
 }
 function eqArray(a,b){return Array.isArray(a)&&Array.isArray(b)&&JSON.stringify(a)===JSON.stringify(b);}
