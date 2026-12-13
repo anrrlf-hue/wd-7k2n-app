@@ -43,3 +43,28 @@
 - 원본 `dpl_HTkR8dDHt6PFUQAMqjTRqpfHwugP`의 기존 `app/api/products/provider-payload.mjs`에서 연구 전달량/창작 전달량만 축소. 기존 engine, research-evidence, 연구 출력 스키마, 검증 규칙, 상품 계약 및 집필 소스는 변경하지 않음. 보호된 동일 Vercel 프로젝트 Preview `dpl_B6jszzdWQgE9EB32caZ8QmEky4u1` READY, 원본 272개 파일 중 270개 동일 참조; provider-payload 수정과 기존 route.js의 검수용 GET 경로만 다름. RDC 사용 0. 전체 develop 실행 코드 이관이 아니며 고정 검수/운영 별칭 미변경.
 - 실제 동일 신년 무료 fixture: HTTP502, 서버48.529초, 준비1.644초/연구46.885초, 원고 없음. 최초 연구35.747초, 입력94,112/출력5,778토큰; 기존 실패 문항 보완11.070초, 입력92,829/출력2,025토큰. 전체186,941 입력/7,803 출력, 기존 추정 요율 적용 약 $0.02727(실청구 미확인). 첫 연구 전달량339,642→283,959B(-16.4%), 첫 연구 입력110,264→94,112토큰(-14.6%). 스키마16,082B, 기존 규격 유지.
 - 최종 실패 위치 F01.yearChange QUESTION_ORIGINAL_MEANING/QUESTION_FORMATION, F01.openingGift QUESTION_FORMATION, 두 질문 RESEARCH_EVIDENCE, F01.BODY LIFE_DECISIONS_MISSING. 원응답 전체 미회수, 세부 형성 오류의 원인 확정 불가. 창작/집필 미진입. 연구 출력량은 오히려 증가했고 재호출 포함 비용 절감 실패. 실제 원고 생성 및 20~30초 목표 미달로 후보 미채택; 추가 유료 재시험 없음. 기존 소스/서비스 보존.
+
+
+## 2026-12-14 새창 인계 — V11 대비 연구 시간·비용 개선
+
+### 대표의 목적과 현재 승인
+대표는 V11과 비교해 실제로 무엇이 시간과 비용을 늘렸는지 찾아 기존 코드에서 불필요한 작업을 줄이고 신년 무료 실제 원고를 시험하라고 지시했다. 연구의 깊이, 구매 가치, 고정 목차·필수 답, 고객별 개인화, 기존 정상 기능을 약화시키는 것을 승인하지 않았다. 해석 비교·선정은 GPT가 수행한다(§68 프로그램 선정 방식으로 회귀하지 않는다). 모델은 gpt-6-luna Low, 무료 목표 20~30초. 이미 원인과 수정 위치를 찾아 놓고 다른 파일만 고치거나 원인을 다시 찾는 작업을 반복하는 데 대표가 강하게 문제를 제기했다. 마지막 지시: “실수하지 말고 새창 이어서 하게 준비해줘”. 상시 지침과 /strict 적용. RDC는 꼭 필요한 경우에만 사용. 로컬 개발 환경 및 Sandbox로 다시 옮기지 않는다.
+
+### 실제 기준과 보존된 증거
+- 단일 개발·통합 기준은 위 CURRENT의 기존 develop, saju-app, 고정 검수 별칭이다. GitHub develop에는 최신 엔진 전체가 아직 이관되지 않았다. 기존 웹 소스를 덮어쓰거나 연구 Preview를 운영/통합본이라고 부르지 않는다. 승인된 변경만 기존 소스에 대조하여 연결한다.
+- §49 원본: D:/UndonResearch/undon-newyear-source-roles-20261212. V11 비교 원본: D:/UndonResearch/undon-all-products-v11-20261210/runs/newyear/free.json.
+- 이번 분석 및 수정 전 연구 소스: D:/UndonResearch/undon-recovery49-joint-research-20261214, Vercel dpl_HTkR8dDHt6PFUQAMqjTRqpfHwugP. 원본 실제 응답 evidence-joint/live-newyear-A/free.response.json. 272개 소스 보존. 이 원본에서 1,559자 생성했으나 형식/최소 분량 미달이므로 출시 합격본 아님. 앞선 dpl_HQLpPgkHftx3PPgswzsDqSxJyRi3는 1,809자/형식 통과, 서버58.579초, HTTP60.350초, 내용증거 false. 실패 이후 생성된 신규 후보는 기준으로 삼지 않는다. 서로 다른 원본을 임의로 섞지 않는다.
+- 동일 신년 무료 비교 요청: {fixture:"wisdom-v1-no-extra",product:"newyear",action:"free"}, 기존 보호 Preview의 fixture. V11 서버18.196초, 연구 병렬 임계경로8.858초/창작5.406초/집필 병렬3.796초, 연구 입력7,086/출력3,290토큰, 전체 입력15,396/출력5,467토큰, 추정 $0.004657475. 통합 연구 원본 서버54.998초, 준비1.616/연구37.418/창작11.372/집필4.590초, 최초 연구110,264/5,519토큰, 전체137,278/8,535토큰, 추정 $0.02075010. 전체 시간 증가36.802초 중 연구 증가28.560초. 실청구 미확인.
+
+### 확인된 기존 코드 위치 (위 통합 연구 원본 기준, app/api/products/)
+- research-evidence.mjs 12행 R.newyear: F01에 10개, F02에 8개 연구 분야 지정. 32~47행 researchRoles/scopedProfile: 선택 분야 표시는 있지만 traits, trait_signals, evidence_view, candidateMeanings의 실제 후보 전체를 보존해 전달. 103~132행 compactFoundationFinding/routeResearchFacts: 47개 내부 계산 결과의 nativeFinding 전체를 전달하며 원전 역할 필터도 광범위하다. 직접 관계된 계산값·긍정/반대 조건·실제 경쟁 후보·고유 해답은 보존하되 불필요하게 전달되는 자료와 중복을 구분하는 부분이다.
+- 257~290행 prepareQuestionResearch: 150개 참조, 장별 groupRefs, 질문별 focusRefs/primaryRefs, 원전 문맥을 만든다. 직접 참조의 합집합74개였지만 focusRefs 외 원천의 의미도 실제로 쓰일 수 있으므로 숫자만 보고 나머지를 삭제하면 안 된다. 298~322행 questionReviewFields: original의 원문별 reading/support/limits와 comparison/personalMeaning/giftDecision/lifeExpression/action 등. engine.mjs 151~155행 researchSchema의 specifics/basis/customerReason/evidenceIds와 함께 반복 작성 지점 분석 완료. 필수 답과 실제 근거를 제거하거나 검증 조건을 약화하지 않는다. 중복 출력 축소를 복잡한 스키마 확대/추가 검수로 대체하지 않는다.
+- engine.mjs 455~472행: 신년 무료 F02→F01→F03를 단일 연구 호출로 합친 부분. V11은 연구 세 장 병렬→창작→집필 병렬이었다. 현재 단일 호출의 출력 생성이 오래 걸린다. 실제 선행 결정이 필요한 관계(F02의 선정 복, F01과 구별, F03의 적용)는 보존하고 독립적으로 가능한 작업의 병렬화를 검토해 기존 코드에서 해결한다. 전체 구조를 단순히 V11로 복귀하는 지시가 아니다.
+- strict-writing-review.mjs 89~98행 researchDelivery/authorDecisions, engine.mjs 319/326~334행 publicGroup/plan: 연구에서 확정한 의미 외에 meaningAnchors 원문과 sourceContext까지 창작에 전달. 실제 F02.yearTreasure 한 질문 meaningAnchors 14,839바이트. 이미 평가한 뜻·성립/반대 조건·해답·인물/결실을 유지하면서 중복 원전 전문 재연구를 제거할 위치.
+- provider-payload.mjs 59~113,119~167,173~199행: 기존 modelInput/leanResearchInput/leanCreativeInput 전송 변환. 이미 단순 압축 여러 번 수행했고 근본 해결 실패. lifetime/engine.mjs 114~120행 provider: 실제 fetch 타임아웃 AbortSignal.timeout(130000), 기존 명시적 연구 max_output_tokens 제거 상태. 130초 실패는 완료 시간 아님.
+- original source UID: research-evidence b97bc70309ce3cadeb5e8807ad86eefa84a3c394, engine 3f7415732b064803c80f9df89389cfa64c680750, strict-writing-review ae72e0ce921f220fbde0d2a0a4edb79fe14f0d01, provider-payload aff4a0b152bf72d05a991637c02cec8e70c3d859. Vercel get_deployment_file_contents는 긴 파일 응답을 2000 base64자에서 자르는 것이 확인됐다. 잘린 소스를 전체라고 간주하거나 기억만으로 원본 파일을 재작성하지 않는다. 정확한 원본 확보가 필요할 때만 기존 기록·도구·필요 최소 RDC를 활용한다.
+
+### 이 창의 실패와 다음 실행
+- 위 기록의 별도 research-delivery 실험(42.920초 연구 실패, 131.185초 통신 종료) 및 기존 provider-payload만 수정한 시험(48.529초, F01 연구 실패)은 모두 미채택. provider 시험은 전달량14.6% 감소에도 최초 연구35.747초, 재호출 포함 전체 비용 약$0.02727로 악화. 마지막에 대표가 “아니 네가 아까 코드를 수정한다며?”라고 지적한 것은 정확하다. 실제 변경은 provider-payload와 검수용 route.js였으며 research-evidence/engine/strict-writing-review의 확인된 위치는 수정하지 않았다. 새창에서 이 사실을 성공으로 오인하지 않는다.
+- 남은 작업은 기존 확인 결과를 사용해 해당 실제 코드의 불필요한 연구 범위·중복 판단/출력·실행 순서·창작 전달을 승인 범위 안에서 고치고 실제 원고를 만드는 것이다. 새창에서 독립적으로 원본과 기존 결과를 대조해 적절한 기술적 구현을 판단할 수 있다. 이 기록은 새로운 작업 순서나 별도 통제 절차를 강제하는 지시가 아니다. 기존 검증을 느슨하게 하거나 추가 복잡성을 도입하여 속도 개선을 대체하지 않는다. 이미 확인한 원인을 처음부터 반복 조사하지 않고, 실제 수정과 실행에 집중한다.
+- 원고를 실제 열람 가능하게 제공하고 전체 HTTP/서버시간·연구/창작/집필 시간·호출 수·토큰·추정 비용·필수 답 및 구매 가치·분량을 비교한다. 호출 성공과 고객 가치 구별. 실패·미검증은 구별하고 이유와 실제 수정 파일을 기록한다. 운영 및 고정 검수 주소에는 임의 배포하지 않는다. 기존 사업 CURRENT https://chatgpt.com/space/page_8524b1476ef8819187dac57e3ca7e216 와 공통 기술 관리 문서도 사용한다.
