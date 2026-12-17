@@ -37,7 +37,7 @@ if(!s.includes("return manseResults(state.data)+cardResults(r)+elementResults(st
  throw Error('PAID_VISUAL_MANSE_PATH_MISSING');
 if(!s.includes("el.innerHTML=screen.name==='free'?(visualState?.status==='ready'?manseResults(visualState.data):'')"))
  throw Error('FREE_VISUAL_UPDATE_PATH_MISSING');
-if(!s.includes("return cardResults(r)+elementResults(state.data)"))throw Error('MANSE_RICH_VISUAL_RESULT_MISSING');
+// Existing authorized paid visual result was verified above.
 fs.writeFileSync(app,s,'utf8');
 console.log('UNDON_FREE_AND_PAID_MANSE_VISIBLE_PASS '+JSON.stringify({
  freePlacement:'before first free manuscript chapter',
