@@ -1,0 +1,142 @@
+
+/* UNDON_MANSE_VIEW_V1 — isolated visual extension. Existing 13 product text/styles are unchanged. */
+#undon-rebuild .ud2-manse-wrap{
+ --man-ink:#392a2a;--man-gold:#bb965e;--man-plum:#482d45;
+ display:block;position:relative;
+ margin:clamp(18px,3vw,38px) auto 27px;
+ max-width:880px;
+ color:var(--man-ink);
+}
+#undon-rebuild .ud2-manse-card{
+ display:block;
+ border:1px solid #c49d68;border-radius:16px;overflow:hidden;
+ background:linear-gradient(130deg,#fcf5e9,#f4e5d1);
+ box-shadow:0 13px 29px #5239201c,inset 0 0 0 4px #f7edda;
+}
+#undon-rebuild .ud2-manse-card>summary{
+ list-style:none;
+ display:flex;align-items:center;gap:13px;padding:18px 23px;
+ cursor:pointer;
+ background:linear-gradient(124deg,#382537,#523448);
+ color:#f8e8d2;min-height:78px;
+}
+#undon-rebuild .ud2-manse-card>summary::-webkit-details-marker{display:none}
+#undon-rebuild .ud2-manse-card>summary:focus-visible{
+ outline:3px solid #ead18c;outline-offset:-3px;
+}
+#undon-rebuild .ud2-manse-mark{
+ display:grid;place-items:center;flex:0 0 43px;
+ width:43px;height:43px;border:1px solid #d5b075;
+ border-radius:12px;color:#f1cf8a;font:700 26px/1 Georgia,serif;
+}
+#undon-rebuild .ud2-manse-card>summary>span:nth-child(2){
+ display:flex;flex-direction:column;gap:3px;
+}
+#undon-rebuild .ud2-manse-card>summary small{
+ font-size:12px;color:#e9cfac;font-weight:650;letter-spacing:.05em;
+}
+#undon-rebuild .ud2-manse-card>summary strong{
+ color:#fff1d8;font-size:clamp(17px,3vw,22px);
+ font-family:"Noto Serif KR",Batang,serif;font-weight:800;
+}
+#undon-rebuild .ud2-manse-chevron{margin-left:auto;font-size:27px;color:#ebc990;transition:transform .2s}
+#undon-rebuild .ud2-manse-card[open] .ud2-manse-chevron{transform:rotate(180deg)}
+#undon-rebuild .ud2-manse-inner{
+ padding:clamp(12px,3.5vw,32px);
+ background:radial-gradient(circle at 86% 8%,#f7e5c3aa,transparent 36%),linear-gradient(145deg,#fffcf4,#f5e6d2);
+}
+#undon-rebuild .ud2-manse-description,
+#undon-rebuild .ud2-manse-caveat,
+#undon-rebuild .ud2-manse-muted{
+ margin:0 0 16px!important;color:#675244!important;
+ font-size:clamp(12px,2vw,14px)!important;
+ line-height:1.7!important;font-weight:400!important;
+}
+#undon-rebuild .ud2-manse-pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.6vw,13px);margin:0 auto 19px}
+#undon-rebuild .ud2-manse-pillar{
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ min-width:0;min-height:210px;
+ background:#fff9ef;
+ border:1px solid #c5a57a;border-radius:12px;
+ padding:15px 8px 12px;text-align:center;
+ box-shadow:0 6px 14px #4d382214;
+}
+#undon-rebuild .ud2-manse-pillar.is-day{
+ border:2px solid #966778;background:#f4e7da;box-shadow:0 0 0 3px #dabb8e44;
+}
+#undon-rebuild .ud2-manse-pillar.is-unknown{border-style:dashed;opacity:.77}
+#undon-rebuild .ud2-manse-pillar-label{font:800 14px/1.3 "Noto Serif KR",Batang,serif;color:#7e5e43}
+#undon-rebuild .ud2-manse-pillar>small{font-size:11px;color:#85694f;min-height:19px;margin:8px 0 3px}
+#undon-rebuild .ud2-manse-glyph{
+ font:800 clamp(34px,7.2vw,70px)/1.15 "Noto Serif CJK KR","Noto Serif KR",Batang,serif;
+ color:#513542;text-shadow:0 1px 0 #fff3d9;
+}
+#undon-rebuild .ud2-manse-branch{
+ font:800 clamp(34px,7.2vw,70px)/1.15 "Noto Serif CJK KR","Noto Serif KR",Batang,serif;
+ color:#855a3d;
+}
+#undon-rebuild .ud2-manse-pillar>strong{font-size:clamp(10px,2vw,15px);color:#493a35;margin-top:6px;font-weight:800}
+#undon-rebuild .ud2-manse-ten{font-size:11px;color:#725b50;margin:7px 0 0;line-height:1.35}
+#undon-rebuild .ud2-manse-hidden{margin-top:9px;align-self:stretch;border-top:1px solid #dcc4a4;padding-top:6px;color:#806454}
+#undon-rebuild .ud2-manse-hidden summary{font-size:11px;cursor:pointer}
+#undon-rebuild .ud2-manse-hidden p{font-size:12px!important;line-height:1.4!important;margin:3px 0 0!important;color:#665144!important}
+#undon-rebuild .ud2-manse-master{
+ display:flex;align-items:center;gap:14px;
+ padding:17px clamp(15px,3vw,29px);
+ background:linear-gradient(135deg,#39263a,#583749);
+ border:1px solid #c8a36b;border-radius:13px;color:#f9ebd7;
+}
+#undon-rebuild .ud2-manse-master-glyph{
+ font:800 clamp(52px,8vw,78px)/1.1 "Noto Serif KR",Batang,serif;color:#f1cf8c;
+}
+#undon-rebuild .ud2-manse-master span:nth-child(2){display:flex;flex-direction:column;gap:5px}
+#undon-rebuild .ud2-manse-master b{color:#ffe7bd;font-size:clamp(17px,3vw,23px)}
+#undon-rebuild .ud2-manse-master small{font-size:12px;color:#e4cfb6}
+#undon-rebuild .ud2-manse-subtitle{
+ display:flex;align-items:end;justify-content:space-between;gap:7px;
+ margin:25px 0 16px;color:#553648;border-bottom:1px solid #c6a477;padding-bottom:7px
+}
+#undon-rebuild .ud2-manse-subtitle b{font:800 21px/1.2 "Noto Serif KR",Batang,serif}
+#undon-rebuild .ud2-manse-subtitle small{font-size:11px;color:#836955}
+#undon-rebuild .ud2-manse-elements{display:flex;flex-direction:column;gap:10px;margin-bottom:23px}
+#undon-rebuild .ud2-manse-elrow{display:grid;grid-template-columns:30px minmax(0,1fr)32px;align-items:center;gap:12px}
+#undon-rebuild .ud2-manse-elrow>span{font-size:15px;color:#674939;font-weight:800}
+#undon-rebuild .ud2-manse-elrow>strong{color:#674c40;font-size:14px;text-align:center}
+#undon-rebuild .ud2-manse-eltrack{height:14px;background:#eadbc8;border-radius:999px;overflow:hidden;position:relative}
+#undon-rebuild .ud2-manse-eltrack>i{display:block;height:100%;border-radius:999px;min-width:0}
+#undon-rebuild .ud2-manse-extra{
+ border-top:1px solid #cdb28a;border-bottom:1px solid #cdb28a;padding:13px 0;margin:20px 0;
+}
+#undon-rebuild .ud2-manse-extra>summary{cursor:pointer;color:#533345;font-size:17px;font-weight:800}
+#undon-rebuild .ud2-manse-cycles{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:8px;margin:18px 0}
+#undon-rebuild .ud2-manse-cycle{
+ display:flex;flex-direction:column;gap:5px;align-items:center;
+ background:#fff9f0;border:1px solid #ccb48d;border-radius:9px;
+ padding:10px 6px;min-width:0;text-align:center;
+}
+#undon-rebuild .ud2-manse-cycle.is-current{border:2px solid #8f5a7b;background:#f3e8dc}
+#undon-rebuild .ud2-manse-cycle b{font-size:24px;color:#503543}
+#undon-rebuild .ud2-manse-cycle span,
+#undon-rebuild .ud2-manse-cycle small{font-size:11px;color:#715649;line-height:1.4}
+#undon-rebuild .ud2-manse-cycle em{font-size:11px;color:#865066;font-style:normal;font-weight:800}
+#undon-rebuild .ud2-manse-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#undon-rebuild .ud2-manse-bottom p{font-size:12px!important;line-height:1.6!important;margin:0!important;color:#776154!important;max-width:550px}
+#undon-rebuild .ud2-manse-save{
+ border:1px solid #ad895c;border-radius:9px;
+ background:linear-gradient(135deg,#523246,#3e2b41);
+ padding:12px 15px;white-space:nowrap;color:#ffe7bc;font-weight:800;font-size:13px;
+ cursor:pointer;flex-shrink:0;
+}
+#undon-rebuild .ud2-manse-save:focus-visible{outline:3px solid #d9af68;outline-offset:2px}
+@media(max-width:600px){
+ #undon-rebuild .ud2-manse-card>summary{padding:13px 15px;gap:11px;min-height:67px}
+ #undon-rebuild .ud2-manse-mark{width:37px;height:37px;flex-basis:37px;font-size:23px}
+ #undon-rebuild .ud2-manse-inner{padding:14px 10px 18px}
+ #undon-rebuild .ud2-manse-pillar{min-height:190px;border-radius:8px;padding:12px 3px 8px}
+ #undon-rebuild .ud2-manse-pillar>small{font-size:9px}
+ #undon-rebuild .ud2-manse-ten{font-size:9px}
+ #undon-rebuild .ud2-manse-hidden summary{font-size:10px}
+ #undon-rebuild .ud2-manse-bottom{align-items:stretch;flex-direction:column}
+ #undon-rebuild .ud2-manse-save{align-self:stretch}
+}
+@media(prefers-reduced-motion:reduce){#undon-rebuild .ud2-manse-chevron{transition:none}}
