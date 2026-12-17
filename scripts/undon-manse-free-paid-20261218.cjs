@@ -20,8 +20,8 @@ if(!s.includes('UNDON_MANSE_VIEW_V1')||
 // The initially deployed design places a collapsed card below all free chapters;
 // show the chart FIRST and OPEN in the free reading, without duplicating it.
 replaceOnce(
-  '\'<div id="ud2-live-text">\'+freeChapterBody(r,s)+\'</div><div id="ud2-visuals">\'+(visualState?.status===\'ready\'?manseResults(visualState.data):\'\')+\'</div><div id="ud2-live-tail">',
-  '\'<div id="ud2-visuals">\'+(visualState?.status===\'ready\'?manseResults(visualState.data):\'\')+\'</div><div id="ud2-live-text">\'+freeChapterBody(r,s)+\'</div><div id="ud2-live-tail">',
+  '<div id="ud2-live-text">\'+freeChapterBody(r,s)+\'</div><div id="ud2-visuals">\'+(visualState?.status===\'ready\'?manseResults(visualState.data):\'\')+\'</div><div id="ud2-live-tail">',
+  '<div id="ud2-visuals">\'+(visualState?.status===\'ready\'?manseResults(visualState.data):\'\')+\'</div><div id="ud2-live-text">\'+freeChapterBody(r,s)+\'</div><div id="ud2-live-tail">',
   'free-mansee-before-chapters'
 );
 // Existing live updateVisualArea now targets the above container before the text.
