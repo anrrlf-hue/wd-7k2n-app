@@ -8,7 +8,7 @@ const fs=require('node:fs'),cp=require('node:child_process');
 const BASE='https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/';
 const pins={
  prior:BASE+'502fd5f4522513a734fe2350a0fe686801ea618f/scripts/undon-storybook-run-20261217.cjs',
- manse:BASE+'bc3aa9b7bf301dd5c402aa593b319f36e690d626/scripts/undon-manse-build-20261218.cjs',
+ manse:BASE+'ebeef09e4bb197014de43c349fde3c57faeeff17/scripts/undon-manse-build-20261218.cjs',
  test:BASE+'dcaca89b97e2e79b7f9a669465e71e328328162a/scripts/test-undon-manse-view.mjs',
 };
 const exec=(command,args)=>{
