@@ -61,16 +61,16 @@ async function download(url,min,max){
   'full-view visual results');
  // Preview reader gets only the source chart, never a paid timeline or premium score.
  nextApp=replaceOnce(nextApp,
-  '\'</div><div id="ud2-live-tail">\'+freeTail(finished)',
-  '\'</div><div id="ud2-visuals">\'+(visualState?.status===\'ready\'?manseResults(visualState.data):\'\')+\'</div><div id="ud2-live-tail">\'+freeTail(finished)',
+  '\'</div><div id="ud2-live-tail">\'+freeChapterNav(finished)',
+  '\'</div><div id="ud2-visuals">\'+(visualState?.status===\'ready\'?manseResults(visualState.data):\'\')+\'</div><div id="ud2-live-tail">\'+freeChapterNav(finished)',
   'free reading visual container');
  nextApp=replaceOnce(nextApp,
   "el.innerHTML=screen.name==='offer'?visualArea(activeReport):bookVisualArea(activeReport)",
   "el.innerHTML=screen.name==='free'?(visualState?.status==='ready'?manseResults(visualState.data):''):screen.name==='offer'?visualArea(activeReport):bookVisualArea(activeReport)",
   'free visual gate');
  nextApp=replaceOnce(nextApp,
-  "const action=b.dataset.act;if(action==='cine-replay')",
-  "const action=b.dataset.act;if(action==='save-manse'){saveMansePng();return}if(action==='cine-replay')",
+  "const action=b.dataset.act;if(action==='share-reading')",
+  "const action=b.dataset.act;if(action==='save-manse'){saveMansePng();return}if(action==='share-reading')",
   'click export action');
  // Keep current JS, CSS, and model inputs immutable except additive renderer.
  fs.writeFileSync(repoFile('src/lib/r37/manse-chart.ts'),moduleData,'utf8');
