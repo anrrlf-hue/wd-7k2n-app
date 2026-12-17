@@ -1,0 +1,280 @@
+
+/* UNDON_STORYBOOK_20261217 — VISUAL ONLY, ALL 13 PRODUCTS.
+   Uses the 92 already-deployed chapter illustrations and the ORIGINAL author manuscript.
+   No artificial fortune text, no AI calls, no new dates or promises, no commerce changes. */
+#undon-rebuild[data-hanji-reading="true"]{
+  --ud-story-ink:#34251f;
+  --ud-story-wood:#6b3e2d;
+  --ud-story-royal:#42243e;
+  --ud-story-gold:#b98543;
+  --ud-story-cream:#fcf6e9;
+  --ud-story-paper:#f9f0e0;
+  --ud-story-accent:#a36b4a;
+}
+/* The reader is a continuous illuminated book, not a stack of unrelated cards. */
+#undon-rebuild[data-hanji-reading="true"] .ud2-reading.ud2-editorial-reading{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 48% 0%,rgba(253,238,205,.76),transparent 51%),
+    linear-gradient(180deg,#fbf4e8 0%,#f7eddd 60%,#fbf3e7 100%)!important;
+  color:var(--ud-story-ink)!important;
+  padding-bottom:clamp(52px,7vw,98px)!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-reading.ud2-editorial-reading::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-image:url('/undon-v2/hanji/paper.svg');
+  background-size:460px auto;
+  opacity:.22;
+  pointer-events:none;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-v8-reading-title{
+  position:relative;
+  padding:clamp(15px,3.7vw,29px)!important;
+  margin:18px auto 26px!important;
+  border:1px solid #c29e6a!important;
+  border-radius:16px!important;
+  background:
+    radial-gradient(circle at 85% 20%,#f9deb85a,transparent 42%),
+    linear-gradient(138deg,#fffaf0ed,#f7ecd8ed)!important;
+  box-shadow:0 9px 28px #64442217,inset 0 0 0 5px #e3c69f28!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-v8-reading-title::after{
+  content:"✦ ── ✦";
+  position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);
+  color:#b2874c;font-size:15px;letter-spacing:5px;
+  background:#f8efdf;padding:0 14px;white-space:nowrap;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-v8-reading-title h1{
+  color:#472736!important;font-family:'Noto Serif KR','Nanum Myeongjo',Batang,serif!important;
+  font-weight:800!important;font-size:clamp(27px,5.2vw,39px)!important;
+  line-height:1.4!important;letter-spacing:-.04em!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-v8-reading-title .ud2-v8-reading-byline{
+  color:#805c39!important;font-size:clamp(13px,2.7vw,16px)!important;
+  letter-spacing:.04em!important;font-weight:700!important;
+}
+/* Paid original cover, preserving actual product title and visitor name. */
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-cover.ud2-hanji-title{
+  position:relative;
+  padding:clamp(25px,5vw,49px)!important;margin:24px 0 28px!important;
+  background:
+    radial-gradient(circle at 82% 2%,rgba(230,173,87,.25),transparent 41%),
+    linear-gradient(135deg,#2a1a2c,#493044 55%,#241a2d)!important;
+  border:1px solid #bb9052!important;border-radius:16px!important;
+  box-shadow:0 16px 38px #39212820,inset 0 0 0 4px #d4aa6418!important;
+  overflow:hidden!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-cover.ud2-hanji-title::after{
+  content:"✦";
+  position:absolute;right:7%;top:11%;font-size:clamp(45px,8vw,100px);
+  color:#e9bf7270;pointer-events:none;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-cover.ud2-hanji-title :is(h1,p,span,small,b){
+  color:#f4e0bc!important;text-shadow:0 1px 12px #2a172a70!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-cover.ud2-hanji-title h1{
+  font-family:'Noto Serif KR','Nanum Myeongjo',Batang,serif!important;
+  font-size:clamp(28px,6.8vw,48px)!important;letter-spacing:-.045em!important;
+}
+/* 92 per-chapter art assets: every one of the 13 catalog products gets its own image.
+   Natural wide composition prevents the old 640x310 art from stretching or pixelating. */
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate{
+  --ud-story-art:#b58752;
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  max-width:920px!important;
+  aspect-ratio:640/310!important;
+  margin:clamp(15px,3vw,31px) auto 24px!important;
+  border:2px solid var(--ud-story-art)!important;
+  border-radius:14px!important;
+  background:#f3e5d4!important;
+  overflow:hidden!important;
+  box-shadow:
+    0 18px 32px #4a2d2a1f,
+    0 0 0 5px #d5b07128,
+    inset 0 0 30px #fff5e170!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate::before{
+  content:"";position:absolute;z-index:2;inset:5px;
+  border:1px solid #fff1d49e;border-radius:9px;pointer-events:none;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate::after{
+  content:"";position:absolute;z-index:1;inset:0;pointer-events:none;
+  background:
+    linear-gradient(to bottom,rgba(35,19,41,.1),transparent 30%,transparent 67%,rgba(63,32,48,.22)),
+    radial-gradient(circle at 50% 30%,#ffedb91c,transparent 63%);
+  mix-blend-mode:normal!important;opacity:1!important;animation:none!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate img{
+  display:block!important;
+  width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center!important;
+  transform:none!important;
+  filter:saturate(1.06) contrast(1.015)!important;
+}
+/* Per-product visual identities; visual tone only, never changes the manuscript. */
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="life-"]{--ud-story-art:#98754e}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="year-"]{--ud-story-art:#bd9352}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="wealth-"]{--ud-story-art:#c39b45}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="love-"]{--ud-story-art:#b87a79}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="reunion-"]{--ud-story-art:#9b788b}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="marriage-"]{--ud-story-art:#ba897f}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="compatibility-"]{--ud-story-art:#a37d9b}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="spouse-"]{--ud-story-art:#9275a0}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="job-"]{--ud-story-art:#77948b}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="business-"]{--ud-story-art:#a28552}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="tarot-"]{--ud-story-art:#9574ac}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="today-"]{--ud-story-art:#85a394}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate[data-hanji-art^="tomorrow-"]{--ud-story-art:#819cbb}
+/* Gold chapter seal, followed by the engine's actual chapter title. */
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-ordinal{
+  position:relative;
+  display:flex!important;align-items:center!important;
+  justify-content:center!important;gap:18px!important;
+  margin:24px auto 16px!important;max-width:510px!important;
+  color:#5b2b43!important;
+  font:700 clamp(23px,5vw,33px)/1.2 Georgia,serif!important;
+  text-shadow:0 1px 0 #fff4dd!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-ordinal::before,
+#undon-rebuild[data-hanji-reading="true"] .ud2-hanji-ordinal::after{
+  height:1px!important;background:linear-gradient(90deg,transparent,#a7773b 80%)!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-chapter-head{
+  margin-bottom:clamp(23px,4vw,42px)!important;
+  padding-bottom:25px!important;
+}
+#undon-rebuild[data-hanji-reading="true"] :is(.ud2-book-chapter-head > h2,#ud2-live-text > h2,.ud2-read-scene .ud2-paragraph > h2,.ud2-short-opening){
+  color:#452637!important;
+  font-family:'Noto Serif KR','Nanum Myeongjo',Batang,serif!important;
+  font-size:clamp(22px,4.2vw,34px)!important;
+  font-weight:800!important;
+  line-height:1.55!important;
+  letter-spacing:-.04em!important;
+  text-align:center!important;
+  padding:9px 8px 18px!important;
+  margin:0 auto 22px!important;
+  max-width:740px!important;
+  border-bottom:1px solid #c9a6747a!important;
+}
+/* Book paper, not block-like cards; keep source reading and existing font slider. */
+#undon-rebuild[data-hanji-reading="true"] .ud2-paper{
+  position:relative;
+  border:1px solid #d6bb92!important;
+  border-radius:16px!important;
+  background:
+    linear-gradient(90deg,#f1ddbf3d,transparent 7%,transparent 93%,#f1ddbf34),
+    linear-gradient(160deg,#fff9f0fa,#f9f0e3f4 58%,#fcf5e9fa)!important;
+  box-shadow:0 17px 45px #543b281c,inset 0 0 0 5px #fffdf452!important;
+  padding:clamp(18px,3.4vw,39px)!important;
+  color:var(--ud-story-ink)!important;
+}
+#undon-rebuild[data-hanji-reading="true"] :is(#ud2-live-text,#ud2-paid-stream-text,.ud2-book-paper) :is(p,.ud2-paragraph){
+  font-family:'Noto Serif KR','Nanum Myeongjo',Batang,serif!important;
+  line-height:1.95!important;letter-spacing:-.023em!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-read-scene{
+  max-width:930px!important;
+  margin:0 auto 32px!important;
+  padding:0 0 26px!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-read-scene+.ud2-read-scene{
+  margin-top:clamp(37px,7vw,67px)!important;
+  padding-top:clamp(29px,5vw,51px)!important;
+  border-top:1px solid #cda9768c!important;
+}
+/* The existing focus/close elements only style REAL sentences already in the manuscript.
+   Do not add, generate, summarize, duplicate, or invent prophetic sentences. */
+#undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-focus{
+  margin:clamp(28px,5vw,48px) auto!important;
+  padding:clamp(19px,3vw,31px)!important;
+  color:#f6e7cb!important;
+  background:
+    radial-gradient(circle at 85% 20%,#c5935854,transparent 46%),
+    linear-gradient(123deg,#38243a,#533049 56%,#392538)!important;
+  border:1px solid #cbaa77!important;
+  border-radius:22px 9px 22px 9px!important;
+  box-shadow:0 11px 30px #4329332a,inset 0 0 0 4px #c89c5226!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-focus .ud2-rhythm-eyebrow{
+  color:#f0d6a6!important;border-color:#bc9557!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-focus p{
+  color:#fcebd4!important;
+  font-family:'Noto Serif KR','Nanum Myeongjo',Batang,serif!important;
+  font-size:clamp(17px,3vw,23px)!important;
+  font-weight:700!important;line-height:1.8!important;
+  text-shadow:0 1px 1px #241622!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-close{
+  margin:clamp(37px,6vw,65px) auto 32px!important;
+  padding:clamp(22px,4vw,35px)!important;
+  border:1px solid #bc945d!important;border-radius:14px!important;
+  background:
+    radial-gradient(circle at 93% 0%,#eecaa45b,transparent 58%),
+    linear-gradient(145deg,#fff7edeb,#f7e3d9a8)!important;
+  box-shadow:0 9px 24px #6e504022,inset 0 0 0 5px #fffefa50!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-close .ud2-rhythm-eyebrow{
+  color:#60354b!important;
+  font-size:clamp(15px,3vw,19px)!important;
+  font-weight:750!important;
+  border:0!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-close p{
+  color:#56342f!important;line-height:1.86!important;
+}
+/* TOC, page navigation, and progress keep interactions and accessibility intact. */
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-toc{
+  border:1px solid #c5a278!important;border-radius:15px!important;
+  background:linear-gradient(145deg,#fff8ecf0,#f9eadcf0)!important;
+  box-shadow:0 8px 21px #52351e12!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-toc summary{
+  color:#523144!important;font-size:clamp(14px,3vw,17px)!important;
+  font-weight:750!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-nav{
+  margin:clamp(31px,5vw,55px) 0 12px!important;
+  padding:clamp(16px,3vw,25px) 0!important;
+  border-top:1px solid #bea17399!important;
+  background:transparent!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-nav .ud2-btn.primary{
+  background:linear-gradient(135deg,#4f2b48,#351f37)!important;
+  border:1px solid #b88c51!important;color:#fff1d1!important;
+  box-shadow:0 5px 17px #47284824!important;
+  border-radius:999px!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-book-nav .ud2-btn.secondary{
+  background:#fff8edee!important;
+  border:1px solid #ad8b66!important;color:#533f38!important;
+  border-radius:999px!important;
+}
+#undon-rebuild[data-hanji-reading="true"] .ud2-design-read-progress i{
+  background:linear-gradient(90deg,#a67445,#e7c47e)!important;
+}
+@media(max-width:680px){
+  #undon-rebuild[data-hanji-reading="true"] .ud2-reading.ud2-editorial-reading{padding-left:8px!important;padding-right:8px!important;}
+  #undon-rebuild[data-hanji-reading="true"] .ud2-paper{padding:17px 14px!important;border-radius:12px!important;}
+  #undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate{
+    margin:12px auto 18px!important;border-width:1px!important;border-radius:10px!important;
+    aspect-ratio:640/310!important;
+  }
+  #undon-rebuild[data-hanji-reading="true"] .ud2-hanji-ordinal{font-size:25px!important;margin:17px auto 10px!important;}
+  #undon-rebuild[data-hanji-reading="true"] .ud2-book-nav{gap:7px!important;flex-wrap:wrap!important;}
+  #undon-rebuild[data-hanji-reading="true"] .ud2-book-nav .ud2-btn{min-height:42px!important;font-size:14px!important;}
+  #undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-focus{padding:20px 14px!important;}
+  #undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-focus p{font-size:18px!important;line-height:1.75!important;}
+}
+@media(prefers-reduced-motion:reduce){
+  #undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate,
+  #undon-rebuild[data-hanji-reading="true"] .ud2-hanji-plate *{
+    animation:none!important;transition:none!important;
+  }
+}
