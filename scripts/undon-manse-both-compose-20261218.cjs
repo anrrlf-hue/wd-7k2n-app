@@ -5,7 +5,7 @@ const fs=require('node:fs'),cp=require('node:child_process');
 const prefix='https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/';
 const src={
  base:prefix+'2c22810c69d2a7c7e4e45d3afdc9906dd50037b0/scripts/undon-manse-compose-20261218.cjs',
- flow:prefix+'3ec373d6363c1f6a5db6c253fcc2d1e7a19c9bb7/scripts/undon-manse-free-paid-20261218.cjs'
+ flow:prefix+'2d6baf5fd481fe6bdd63be1d943eef711db9c97a/scripts/undon-manse-free-paid-20261218.cjs'
 };
 async function get(name,min,max){
  const r=await fetch(src[name],{signal:AbortSignal.timeout(25000)});
