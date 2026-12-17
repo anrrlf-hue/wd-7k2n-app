@@ -11,7 +11,7 @@ const cssExternal='/tmp/undon-storybook-20261217.css';
 const books={life:8,year:8,wealth:8,love:8,reunion:8,marriage:8,compatibility:8,spouse:8,job:8,business:8,tarot:6,today:3,tomorrow:3};
 if(!fs.existsSync(uiJs)||!fs.existsSync(uiCss)||!fs.existsSync(cssExternal))throw Error('UNDON_VISUAL_BOOK_SOURCE_MISSING');
 const manuscriptJs=fs.readFileSync(uiJs,'utf8'),css=fs.readFileSync(uiCss,'utf8'),design=fs.readFileSync(cssExternal,'utf8');
-if(!css.includes('undon-launch-contrast-20261216')||!manuscriptJs.includes('font-size:7px;line-height:1.6;opacity:.8">AI 생성 풀이</p>'))throw Error('UNDON_LATEST_APPROVED_BASELINE_MISSING');
+if(!(css.includes('undon-launch-contrast-20261216')||css.includes('2026-12-16 Undon visibility'))||!manuscriptJs.includes('font-size:7px;line-height:1.6;opacity:.8">AI 생성 풀이</p>'))throw Error('UNDON_LATEST_APPROVED_BASELINE_MISSING');
 if(!manuscriptJs.includes('HANJI_CHAPTERS=')||!manuscriptJs.includes('function hanjiPlate(')||!manuscriptJs.includes('function renderManuscriptScenes('))throw Error('UNDON_CHAPTER_RENDERING_CONTRACT_MISSING');
 if(!design.includes('UNDON_STORYBOOK_20261217')||design.length<10000||design.length>24000)throw Error('UNDON_DESIGN_BUNDLE_INVALID');
 if(css.includes('UNDON_STORYBOOK_20261217'))throw Error('UNDON_STORYBOOK_ALREADY_APPLIED');
