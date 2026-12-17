@@ -6,7 +6,7 @@ const base='https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/';
 const urls={
  previous:base+'d79802f241c292a48fbdf16b436344b06c353c35/scripts/undon-ui-contrast-build-patch.cjs',
  style:base+'dbb29fc7bbe18e2fb94442162d50fea06bffe310/public/undon-v2/storybook-20261217.css',
- builder:base+'7a35e12bda03b8e9205fd356f52ff25d6ae6d820/scripts/undon-storybook-build-20261217.cjs'
+ builder:base+'6b66d872c11cef0a73b23b91212d7e57c0f7bd9b/scripts/undon-storybook-build-20261217.cjs'
 };
 async function read(name,min,max){
  const response=await fetch(urls[name],{signal:AbortSignal.timeout(20000)});
