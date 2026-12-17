@@ -278,3 +278,14 @@
     animation:none!important;transition:none!important;
   }
 }
+
+
+/* Contrast correction from actual mobile and desktop image inspection.
+ * Older manuscript selectors contain four IDs, so this overrides them without
+ * modifying the manuscript or all other body paragraphs. */
+#undon-rebuild#undon-rebuild#undon-rebuild#undon-rebuild#undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-focus p,
+#undon-rebuild#undon-rebuild#undon-rebuild#undon-rebuild#undon-rebuild[data-hanji-reading="true"] .ud2-rhythm-focus p :is(b,strong,em,span){
+  color:#fff1dd!important;
+  -webkit-text-fill-color:#fff1dd!important;
+  text-shadow:0 1px 2px #241622!important;
+}
