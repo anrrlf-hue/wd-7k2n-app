@@ -41,7 +41,11 @@ one('<span className="uc-link">팔자의 비밀 열기 ↗</span>',
 const a=s.indexOf('<section className="uc-hero"><div className="uc-hero-text">'),end='</section><div className="uc-resume">',b=s.indexOf(end,a+50);
 must(a>0&&b>a&&b-a<2600&&s.slice(a,b).includes('팔자는 타고나지만'),'secondary hero boundary');
 s=s.slice(0,a)+s.slice(b+'</section>'.length);
-one('<UndonPackages/>','<details className="uc-mkt-collapsed"><summary>운·돈 패키지 살펴보기 <small>현재 구매 준비 중</small></summary><UndonPackages/></details>','preserved package in disclosure');
+const homePackageMarker='<UndonPackages/>';
+const homePkgStart=s.indexOf('className="uc-featured"'),homePkgEnd=s.indexOf('className="uc-resume"',homePkgStart);
+const packageAt=s.indexOf(homePackageMarker,homePkgStart);
+must(homePkgStart>0&&homePkgEnd>homePkgStart&&packageAt>homePkgStart&&packageAt<homePkgEnd,'home package location');
+s=s.slice(0,packageAt)+'<details className="uc-mkt-collapsed"><summary>운·돈 패키지 살펴보기 <small>현재 구매 준비 중</small></summary><UndonPackages/></details>'+s.slice(packageAt+homePackageMarker.length);
 one('<section className="uc-section uc-character-world">',
  '<details className="uc-mkt-collapsed uc-mkt-personas"><summary>운·돈의 네 풀이인 만나보기</summary><section className="uc-section uc-character-world">','persona disclosure');
 one('</section><Counsel/>','</section></details><Counsel/>','persona disclosure close');
