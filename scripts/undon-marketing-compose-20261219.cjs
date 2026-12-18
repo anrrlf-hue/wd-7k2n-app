@@ -20,7 +20,7 @@ const run=cmd=>{const r=cp.spawnSync(process.execPath,[cmd],{stdio:'inherit',tim
  console.log('UNDON_MARKETING_COMPOSE_READY '+JSON.stringify({
   originalWebSnapshotRetained:true,
   originalManseAndHanjiRetained:true,
-  13ProductsAndAccountsUntouched:true,
+  productsAndAccountsUntouched:true,
   page:'free-emotional-hero-and-13-product-cta',
   noPayAppChanges:true
  }));
