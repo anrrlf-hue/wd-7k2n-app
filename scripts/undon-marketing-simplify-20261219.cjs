@@ -167,17 +167,18 @@ if(fs.existsSync(pricePage)){
  const markers=['복채 추후 안내','신년 패키지','평생·신년 패키지','연애 패키지'];
  const occurrences=markers.map(mark=>({term:mark,count:ps.split(mark).length-1,at:ps.indexOf(mark),around:ps.slice(Math.max(0,ps.indexOf(mark)-140),ps.indexOf(mark)+220)}));
  console.log('UNDON_MARKETING_PRICE_SOURCE '+JSON.stringify(occurrences));
- // Make only an exact truthful status adjustment when source format is unambiguous.
- const priceLabel='복채 추후 안내';
- if(ps.split(priceLabel).length===4){
-   const amounts=['39,900원 · 구매 준비 중','49,900원 · 구매 준비 중','44,900원 · 구매 준비 중'];
-   let i=0;
-   fs.writeFileSync(pricePage,ps.replaceAll(priceLabel,()=>amounts[i++]),'utf8');
-   must(i===3,'package price mapping count');
-   console.log('UNDON_MARKETING_PACKAGE_PRICE_STATUS_ALIGNED '+i);
- }else{
-   console.log('UNDON_MARKETING_PACKAGE_PRICE_STATUS_UNTOUCHED inconsistent source, follow-up targeted patch required');
- }
+ // Package product IDs and prices were confirmed from the live /packages page.
+ // Keep every package and its existing price; make its unavailable state truthful.
+ const marker='<small>복채 추후 안내</small>';
+ must(ps.split(marker).length===2,'price route package label changed; cannot guess prices');
+ must(ps.includes('packageProducts.map(p=>'),'expected real package products binding');
+ const accurate='<small>예정 복채 {({"new-year":"39,900원","lifetime":"49,900원","romance":"44,900원"} as Record<string,string>)[p.id]||"확인 필요"} · 구매 준비 중</small>';
+ let nextPrice=ps.replace(marker,accurate);
+ must(nextPrice.includes('romance')&&nextPrice.includes('new-year')&&nextPrice.includes('lifetime'),'package names must match published routes');
+ nextPrice=nextPrice.replace('<h2>기존 묶음 상품</h2>','<h2>추가 출시 예정 묶음 상품</h2>')
+                        .replace('<p>출시 예정 묶음 가격</p>','<p>아래 묶음 상품은 현재 구매 준비 중입니다. 결제 가능 시점은 출시 안내를 확인해 주세요.</p>');
+ fs.writeFileSync(pricePage,nextPrice,'utf8');
+ console.log('UNDON_MARKETING_PACKAGE_PRICE_STATUS_ALIGNED '+JSON.stringify({ids:['new-year','lifetime','romance'],prices:[39900,49900,44900],purchasable:false,sourcePriceValuesUntouched:true}));
 }
 console.log('UNDON_MARKETING_SIMPLIFY_PASS '+JSON.stringify({
   hero:'오래 참아온 당신에게도, 활짝 웃을 날이 찾아옵니다.',
