@@ -4,7 +4,7 @@ const fs=require('node:fs'),cp=require('node:child_process');
 const prefix='https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/';
 const sources=[
  prefix+'eb3e8f87bc634433fa0c033c3e2adec3c54bbceb/scripts/undon-manse-both-compose-20261218.cjs',
- prefix+'dde6e2596654d674db89f17c56d1d18d067bc703/scripts/undon-marketing-simplify-20261219.cjs'
+ prefix+'67c5408a99ce185423f23c2125a1b6cfd7bfcce7/scripts/undon-marketing-simplify-20261219.cjs'
 ];
 const fetchScript=async(url,i)=>{
  const r=await fetch(url,{signal:AbortSignal.timeout(35000)});
