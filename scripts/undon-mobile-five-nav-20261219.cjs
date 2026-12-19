@@ -106,7 +106,7 @@ const aAdd=[
 ' #undon-rebuild .ud2-input-mobile-library{display:flex;align-items:center;gap:5px;min-height:40px;}',
 ' #undon-rebuild .ud2-input-mobile-library span:first-child{font-size:20px;}',
 ' #undon-rebuild .ud2-input-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;bottom:0;top:auto;z-index:149;padding:6px 3px calc(7px + env(safe-area-inset-bottom));min-height:62px;height:auto;}',
-' #undon-rebuild .ud2-input-nav .ud2-input-brand,#undon-rebuild .ud2-input-nav .ud2-input-item-library{display:none;}',
+' #undon-rebuild[data-screen=input] .ud2-input-nav>a.ud2-input-brand,#undon-rebuild[data-screen=input] .ud2-input-nav>a.ud2-input-item-library{display:none!important;visibility:hidden!important;}',
 ' #undon-rebuild .ud2-input-nav>a:not(.ud2-input-brand):not(.ud2-input-item-library){min-width:0;min-height:45px;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 1px;white-space:normal;font-size:10px;font-weight:650;letter-spacing:-.04em;}',
 ' #undon-rebuild[data-screen=input] .ud2-v8-intake{padding-top:53px;padding-bottom:calc(86px + env(safe-area-inset-bottom));}',
 '}',
