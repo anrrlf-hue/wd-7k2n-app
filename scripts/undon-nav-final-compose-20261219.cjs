@@ -5,7 +5,7 @@ const src=[
 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/ba90d9f0fd952c065dc48f9fd90e781d4ab01f4e/scripts/undon-marketing-compose-20261219.cjs',
 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/cd5688827b8d042fcadb08b2da9030170fd1e9a8/scripts/undon-unified-nav-20261219.cjs',
 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/adea70aeb8cbe83919876b90b74c30a62f7f9bd9/scripts/undon-nav-viewport-20261219.cjs',
-'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/a4d1d7e783e90c057734e146826a639673e6b7ac/scripts/undon-r37-final-three-links-20261219.cjs'
+'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/148bbb7e694cfdc82745684da791b531a9cb25fb/scripts/undon-r37-final-three-links-20261219.cjs'
 ];
 (async()=>{for(let i=0;i<src.length;i++){
  const r=await fetch(src[i],{signal:AbortSignal.timeout(35000)});
