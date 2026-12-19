@@ -5,7 +5,7 @@ const pp=['src/components/undon-world.tsx','src/components/undon-home-fix.css','
 for(const p of pp)if(!fs.existsSync(p))throw Error('NAV_MISSING_'+p);
 let w=fs.readFileSync(pp[0],'utf8'),wc=fs.readFileSync(pp[1],'utf8'),a=fs.readFileSync(pp[2],'utf8'),ac=fs.readFileSync(pp[3],'utf8');
 const must=(c,m)=>{if(!c)throw Error('NAV_GUARD_'+m)};
-must(w.includes('UNDON_MARKETING_WORLD_V1')&&wc.includes('UNDON_MARKETING_LAYOUT_POLISH_V1')&&a.includes('UNDON_MARKETING_SIMPLIFY_20261219')&&a.includes('UNDON_MANSE_VIEW_V1'),'approved existing marketing/hanji/manse source absent');
+must(w.includes('UNDON_MARKETING_WORLD_V1')&&wc.includes('UNDON_MARKETING_LAYOUT_POLISH_V1')&&a.includes('undonMarketingChoices()')&&a.includes('UNDON_MANSE_VIEW_V1'),'approved existing marketing/hanji/manse source absent');
 must(!w.includes('UNDON_UNIFIED_NAV_V1')&&!a.includes('UNDON_UNIFIED_NAV_V1'),'already applied');
 const one=(s,k,v,n)=>{must(s.split(k).length===2,n+' count '+(s.split(k).length-1));return s.replace(k,v)};
 const fromW='<nav aria-label="주 메뉴"><a href="/explore/home">홈</a><a href="/explore/all">전체 운세</a><a href="/explore/popular">인기차트</a><a href="/explore/counsel">고민 상담</a><a href="/explore/my">내 풀이</a></nav>';
