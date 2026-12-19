@@ -3,7 +3,7 @@
 const fs=require('node:fs'),cp=require('node:child_process');
 const scriptUrls=[
  'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/6fc9ee73634dad1cee5def815d4ca10b8fd3f394/scripts/undon-nav-final-compose-20261219.cjs',
- 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/69b7fbe1a4cc9f9114d7b2dd1356ecbfaf434cf4/scripts/undon-mobile-five-nav-20261219.cjs'
+ 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/9a5ea32b5de315cc81f22a93baaa2373e0504457/scripts/undon-mobile-five-nav-20261219.cjs'
 ];
 (async()=>{
  for(let i=0;i<scriptUrls.length;i++){
