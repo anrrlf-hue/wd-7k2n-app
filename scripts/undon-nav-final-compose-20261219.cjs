@@ -3,7 +3,7 @@
 const fs=require('node:fs'),cp=require('node:child_process');
 const src=[
 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/ba90d9f0fd952c065dc48f9fd90e781d4ab01f4e/scripts/undon-marketing-compose-20261219.cjs',
-'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/0b1694ed7cd73d1e3770d0d2ab6ed92f0a4b0774/scripts/undon-unified-nav-20261219.cjs'
+'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/41ce581f199c8a22d6df10c5a14f08837f7deda0/scripts/undon-unified-nav-20261219.cjs'
 ];
 (async()=>{for(let i=0;i<src.length;i++){
  const r=await fetch(src[i],{signal:AbortSignal.timeout(35000)});
