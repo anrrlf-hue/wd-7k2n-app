@@ -35,4 +35,5 @@ const h=s.slice(hStart,hEnd);
 must(h.includes('</header>'+newCall),'fixed nav must remain sibling of sticky header');
 must(h.includes(desktopNav)&&!h.includes('인기차트')&&!h.includes('운돈 추천')&&!h.includes('연예인 궁합관'),'primary desktop nav truly has only three');
 fs.writeFileSync(file,s,'utf8');
+fs.appendFileSync('public/undon-v2/app.css','\n/* UNDON_NAV_R37_FINAL3_V1: consistent fixed-on-scroll top header */\n#undon-rebuild .ud2-header{position:sticky!important;top:0!important;z-index:140!important;}\n','utf8');
 console.log('UNDON_NAV_R37_FINAL3_PASS '+JSON.stringify({desktopThree:true,mobileThree:true,links:['홈','전체 운세','내 풀이'],brandHome:true,cinematicInputPreserved:true,otherFortunesStillCollapsed:true,engineUntouched:true}));
