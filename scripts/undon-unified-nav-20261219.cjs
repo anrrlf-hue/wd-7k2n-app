@@ -10,10 +10,10 @@ must(!w.includes('UNDON_UNIFIED_NAV_V1')&&!a.includes('UNDON_UNIFIED_NAV_V1'),'a
 const one=(s,k,v,n)=>{must(s.split(k).length===2,n+' count '+(s.split(k).length-1));return s.replace(k,v)};
 const fromW='<nav aria-label="주 메뉴"><a href="/explore/home">홈</a><a href="/explore/all">전체 운세</a><a href="/explore/popular">인기차트</a><a href="/explore/counsel">고민 상담</a><a href="/explore/my">내 풀이</a></nav>';
 const toW='<nav aria-label="주 메뉴" className="uc-primary-nav"><a href="/explore/home" aria-current={home?"page":undefined}>홈</a><a href="/explore/all" aria-current={!home&&!chart?"page":undefined}>전체 운세</a><a href="/explore/my">내 풀이</a></nav>';
-w=one(w,fromW,toW,'react-desktop');
+const wNav=w.match(/<nav aria-label="주 메뉴">[\s\S]*?<\/nav>/);must(wNav&&wNav[0].includes('/explore/home')&&wNav[0].includes('/explore/all')&&wNav[0].includes('/explore/my'),'React nav DOM anchor changed');console.log('UNDON_NAV_BASE_REACT_DESKTOP '+wNav[0].slice(0,850));w=w.replace(wNav[0],toW);
 const fromM='<nav className="uc-mobile" aria-label="하단 메뉴"><a href="/explore/home">⌂<small>홈</small></a><a href="/explore/all">▦<small>운세</small></a><a href="/explore/popular">♛<small>인기차트</small></a><a href="/explore/counsel">✧<small>고민</small></a><a href="/explore/my">▤<small>내 풀이</small></a></nav>';
 const toM='<nav className="uc-mobile uc-primary-mobile" aria-label="하단 고정 메뉴"><a href="/explore/home" aria-current={home?"page":undefined}>⌂<small>홈</small></a><a href="/explore/all" aria-current={!home&&!chart?"page":undefined}>▦<small>전체 운세</small></a><a href="/explore/my">▤<small>내 풀이</small></a></nav>';
-w=one(w,fromM,toM,'react-mobile');
+const wMobile=w.match(/<nav className="uc-mobile" aria-label="하단 메뉴">[\s\S]*?<\/nav>/);must(wMobile&&wMobile[0].includes('/explore/home')&&wMobile[0].includes('/explore/my'),'React mobile nav anchor changed');console.log('UNDON_NAV_BASE_REACT_MOBILE '+wMobile[0].slice(0,780));w=w.replace(wMobile[0],toM);
 must(w.includes('href="/explore/popular"')&&w.includes('href="/explore/counsel"')&&w.includes('catalogOrder'),'other accessible features preserved');
 const j=a.indexOf('function header(){'),k=a.indexOf('function heading(',j);
 must(j>0&&k>j,'R37 header/footer boundaries');
