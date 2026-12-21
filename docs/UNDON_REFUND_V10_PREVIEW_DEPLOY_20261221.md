@@ -1,0 +1,12 @@
+# 2026-12-21 운·돈 V10 환불 통합 Preview 배포 기록
+- 배포 READY: dpl_8ngqCJHfwf5WPgNyHU3iD1xm3Lv9
+- 안정 검수 별칭 https://saju-product-preview-anrrlf-6100.vercel.app → 위 배포 연결 및 재조회 확인.
+- 운영 undonsaju.com dpl_Pub7BvDUcoRfU2eMBeX8NaY9yc2w 그대로.
+- 비공개 C36 합성 입력 5개는 검수 DB의 RLS 적용 service_role 읽기 전용 release registry에 저장. 기존 708개 배포 소스 재사용. 인증정보를 빌드 명령에 넣지 않음. 모든 기존 입력 SHA256과 26편 원고 해시 검증.
+- 빌드 스크립트: a0ca4323121f86e3331937bfbdb8f6a4b5e77fdc scripts/purchase-v10-private-release.cjs. 통합 패치: 37c9894cf91c3f1352de98df0b76b938437f283e.
+- 선행 실패 원인: 파일 직접 지정은 708개 원본을 대체; 기존 계정 페이지 앵커 및 unlockJob 시그니처 차이. 원본 재사용, 실제 컴포넌트 및 TS AST 기반 삽입으로 해결.
+- 전체 Next.js 컴파일, TypeScript, 55개 정적 페이지, 기존 회귀검사 PASS.
+- 배포된 JS: 유료 전환 카피·장면 11개씩, 후기 28개, 기존 운명책, 환불 내 풀이/계정 링크 확인.
+- 안정 별칭 GET /api/shop/visitor previewReview true, /api/shop/refund-qa 200, 계정 API 비로그인 403, 관리자 비로그인 404. QA HTML 200.
+- 실제 Aside 브라우저 시험: 29,900원 가상 주문, 10,000원 부분 승인, 19,900원 전액 승인, 잔액 0, 시험 본편 접근 차단 및 원고 보존 안내. 실제 청구·환불 0원.
+- 실계정 관리자 로그인 검증, 실제 결제 제공자 연동, 운영 배포 미실시. V9 조회수 하단 별도 문구 제거는 이번 통합 범위에 포함되지 않음.
