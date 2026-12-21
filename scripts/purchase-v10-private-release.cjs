@@ -42,7 +42,7 @@ async function main(){
  s=s.replace(x,"fs.copyFileSync('/tmp/undon-private-release/'+name,target);").replace(y,"fs.copyFileSync('/tmp/undon-private-release/free.patch',editorialPatch);");
  fs.writeFileSync(r,s);
  run(r,['https://saju-603rb4mwi-anrrlf-6100.vercel.app']);
- const stages=[['0ce2d194b820b9c8270aaf0f5e2d6a423461ad6a','purchase-v6.cjs'],['ca9cd853b64113982b3d68f5ee7fd4a9b59cfd3f','purchase-v7.cjs'],['0e57cbcd6037d19b0fb2e4e699fea51de2825c78','purchase-v8.cjs'],['d9ec546da083707aa5a81b686eef3833522e4ee4','purchase-v10-refund-integrated.cjs']];
+ const stages=[['0ce2d194b820b9c8270aaf0f5e2d6a423461ad6a','purchase-v6.cjs'],['ca9cd853b64113982b3d68f5ee7fd4a9b59cfd3f','purchase-v7.cjs'],['0e57cbcd6037d19b0fb2e4e699fea51de2825c78','purchase-v8.cjs'],['37c9894cf91c3f1352de98df0b76b938437f283e','purchase-v10-refund-integrated.cjs']];
  for(let i=0;i<stages.length;i++){
   const [rev,file]=stages[i],p='/tmp/undon-private-stage-'+i+'.cjs';
   cp.execFileSync('curl',['-fsSL',root+rev+'/scripts/'+file,'-o',p],{stdio:'inherit'});
