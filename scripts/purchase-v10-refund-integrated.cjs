@@ -11,6 +11,15 @@ const files=['src/lib/commerce/refund-preview.ts','src/lib/commerce/refund-entit
 for(const f of files){if(fs.existsSync(f))throw Error('UNEXPECTED_EXISTING_FILE '+f);fs.mkdirSync(path.dirname(f),{recursive:true});get(root+pin+'/'+f,f);}
 const change=(f,fn)=>{const before=fs.readFileSync(f,'utf8'),after=fn(before);if(before===after)throw Error('UNCHANGED '+f);fs.writeFileSync(f,after);};
 const once=(s,x,y)=>{if(s.split(x).length!==2)throw Error('REFUND_PATCH_ANCHOR '+x.slice(0,100));return s.replace(x,()=>y);};
+const ts=require(require('node:path').join(process.cwd(),'node_modules/typescript'));
+function prependFunctionBody(source,name,statement){
+ const file=ts.createSourceFile('refund-target.ts',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS);
+ const nodes=file.statements.filter(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name&&n.body);
+ if(nodes.length!==1)throw Error('REFUND_FUNCTION_NOT_UNIQUE '+name);
+ const fn=nodes[0],params=fn.parameters.map(p=>p.name.getText(file));
+ if(!params.includes('owner')||!params.includes('id'))throw Error('REFUND_FUNCTION_PARAMETERS '+name);
+ const pos=fn.body.getStart(file)+1;return source.slice(0,pos)+statement+source.slice(pos);
+}
 // Existing admin allowlist stays unchanged. Only links are added.
 change('src/app/account/page.tsx',s=>{
  const anchors=['<Manage/>','<Manage />','<AccountPanel/>','<AccountPanel />'];
@@ -28,11 +37,11 @@ change('src/lib/r37/live-job.ts',s=>{
  s="import {previewRefundRevoked,assertPreviewRefundAccess} from '@/lib/commerce/refund-entitlement';\n"+s;
  const sig='async function unlocked(owner:string,id:string){';
  s=once(s,sig,'async function unlocked(owner:string,id:string){const allowed=await originalRefundAwareUnlocked(owner,id);if(!allowed)return false;return !(await previewRefundRevoked(owner,id));}\nasync function originalRefundAwareUnlocked(owner:string,id:string){');
- s=once(s,'export async function unlockJob(owner:string,id:string){','export async function unlockJob(owner:string,id:string){await assertPreviewRefundAccess(owner,id);');
+ s=prependFunctionBody(s,'unlockJob','await assertPreviewRefundAccess(owner,id);');
  s=once(s,"const identity={id,product:j.product,customerName:j.customerName,guestReading:!owner.startsWith('account:')};","const identity={id,product:j.product,customerName:j.customerName,guestReading:!owner.startsWith('account:'),refundRevoked:!approved&&await previewRefundRevoked(owner,id)};");
  return s;
 });
-change('src/lib/commerce/test-order.ts',s=>"import {assertPreviewRefundAccess} from './refund-entitlement';\n"+once(s,'export async function testOrder(owner:string,id:string){','export async function testOrder(owner:string,id:string){await assertPreviewRefundAccess(owner,id);'));
+change('src/lib/commerce/test-order.ts',s=>"import {assertPreviewRefundAccess} from './refund-entitlement';\n"+prependFunctionBody(s,'testOrder','await assertPreviewRefundAccess(owner,id);'));
 // Keep the currently approved V8 book artwork/reviews/funnel; only account access and refund state UI.
 change('public/undon-v2/app.js',s=>{
  const old="+'</a></p><div class=\"ud2-shelf-list\">'+summaries";
