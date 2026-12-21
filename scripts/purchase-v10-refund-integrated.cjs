@@ -19,7 +19,7 @@ change('src/app/account/page.tsx',s=>{
  const m=s.match(/export default (async )?function ([A-Za-z_$][\w$]*)\s*\(/);
  if(!m)throw Error('ACCOUNT_NAV_PAGE_EXPORT_SHAPE');
  const name=m[2],renamed=once(s,m[0],(m[1]||'')+'function '+name+'(');
- return "import RefundNavigation from './refund-navigation';\n"+renamed+"\nexport default async function RefundAccountPage(props: Parameters<typeof "+name+">[0]){return <><"+name+" {...props}/><RefundNavigation/></>;}\n";
+ return "import type {ComponentProps as RefundComponentProps} from 'react';\nimport RefundNavigation from './refund-navigation';\n"+renamed+"\nexport default async function RefundAccountPage(props: RefundComponentProps<typeof "+name+">){return <><"+name+" {...props}/><RefundNavigation/></>;}\n";
 });
 change('src/app/admin/overview/page.tsx',s=>once(s,' <div className={styles.toolbar}>',' <nav aria-label="주문·환불 관리"><a href="/admin/refunds">주문·환불 관리 →</a></nav>\n <div className={styles.toolbar}>'));
 change('src/app/admin/commerce/page.tsx',s=>once(s,'<h2>문의 처리</h2>','<p><a href="/admin/refunds">계정별 주문·환불 관리 →</a></p><h2>문의 처리</h2>'));
