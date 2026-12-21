@@ -57,12 +57,9 @@ js=one(js,
 'FREE_LAST_PERSONALIZATION');
 js=one(js,
 "if(toc)toc.outerHTML=freeChapterToc();\n hydrateSocial();node?.scrollIntoView({block:'start'});designScrollProgress();",
-"if(toc)toc.outerHTML=freeChapterToc();\n if(next===parts.length-1&&parts.length===3)trackUndonFunnel('free_last_opened',activeReport?.product||liveTask?.product||screen.item);\n hydrateSocial();node?.scrollIntoView({block:'start'});designScrollProgress();",
+"if(toc)toc.outerHTML=freeChapterToc();\n if(next===parts.length-1&&parts.length===3)trackUndonFunnel('offer',activeReport?.product||liveTask?.product||screen.item);\n hydrateSocial();node?.scrollIntoView({block:'start'});designScrollProgress();",
 'FREE_LAST_EVENT');
-js=one(js,
-"checkoutAgreed=false;checkoutError='';switchFlow('checkout')}",
-"checkoutAgreed=false;checkoutError='';trackUndonFunnel('purchase_cta_click',checkoutContext.product);switchFlow('checkout')}",
-'BUY_CTA_EVENT');
+// Purchase CTA already emits the supported 'checkout' event in switchFlow; do not duplicate it.
 const cssAdd=[
 '/* UNDON_C36_WEB_CONVERSION_20261221 — mobile checkout fit and muted fine print */',
 '@media(max-width:640px){',
@@ -98,4 +95,4 @@ guard(crypto.createHash('sha256').update(fs.readFileSync(door)).digest('hex')===
 fs.writeFileSync(jsPath,js,'utf8');fs.writeFileSync(cssPath,css,'utf8');
 const ck=cp.spawnSync(process.execPath,['--check',jsPath],{encoding:'utf8'});
 guard(ck.status===0,'APP_JS_SYNTAX_'+(ck.stderr||'').slice(0,180));
-console.log('UNDON_C36_CONVERSION_WEB_PATCH_PASS '+JSON.stringify({changes:[jsPath,cssPath],engineUnchanged:true,pricesUnchanged:true,checkoutLogicUnchanged:true,footerPoliciesUnchanged:true,yearProductOnly2027:true,freeLastPersonalized:true,noAddedGPTCall:true,freeToCheckoutRoutePreserved:true,mobileCheckoutFixed:true,policyStillMuted:true}));
+console.log('UNDON_C36_CONVERSION_WEB_PATCH_PASS '+JSON.stringify({changes:[jsPath,cssPath],engineUnchanged:true,pricesUnchanged:true,checkoutLogicUnchanged:true,footerPoliciesUnchanged:true,yearProductOnly2027:true,freeLastPersonalized:true,noAddedGPTCall:true,freeToCheckoutRoutePreserved:true,mobileCheckoutFixed:true,policyStillMuted:true,trackingUsesExistingServerEvents:true}));
