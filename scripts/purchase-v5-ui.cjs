@@ -1,0 +1,28 @@
+const cp=require('node:child_process');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const base='https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/1071956b9ec3019de41cb2b17f88b30b99d753e8/scripts/purchase-v4-book.cjs';
+cp.execFileSync('curl',['-fsSL',base,'-o','/tmp/undon-v4.cjs'],{stdio:'inherit'});
+cp.execFileSync(process.execPath,['/tmp/undon-v4.cjs',process.argv[2]],{stdio:'inherit'});
+const js='public/undon-v2/app.js',css='public/undon-v2/app.css';
+let a=fs.readFileSync(js,'utf8'),b=fs.readFileSync(css,'utf8');
+function replace(old,next,n=1){assert.equal(a.split(old).length,n+1,'anchor '+old.slice(0,80));a=a.split(old).join(next);}
+replace('후기 남기고 2,000원 할인 · 저장 · 공유 · 다른 운세','후기 남기고 2,000원 할인 · 저장 · 다른 운세',2);
+replace('function readingExtras(id){','function readingExtras(id,includeShare=true){');
+const start=a.indexOf('<button type="button" class="ud2-btn secondary ud2-share-result"');
+const end=a.indexOf('</button>',start)+9;
+assert(start>0&&end>start);
+const original=a.slice(start,end);
+assert(original.includes('data-act="share-reading"'));
+replace(original,"'+(includeShare?'"+original+"':'')+'");
+replace('guestSaveButton()+socialProof(id,true)+readingExtras(id)','guestSaveButton()+socialProof(id,true)+readingExtras(id,false)',2);
+replace('+conversionMobileBar(id,ready)','',2);
+const priceStart=a.indexOf('<div class="ud2-purchase-pricehead">',a.indexOf('function conversionPricePanel'));
+const priceEnd=a.indexOf('</div>',priceStart)+6;
+assert(priceStart>0&&priceEnd>priceStart);
+replace(a.slice(priceStart,priceEnd),'');
+replace('운·돈 누적 고객 페이지 조회 ','운명책 열람 · 누적 화면 조회 ');
+b+='\n/* V5 purchase flow */\n#undon-rebuild .ud2-purchase-extras .ud2-share-result{display:none!important}\n';
+fs.writeFileSync(js,a);fs.writeFileSync(css,b);
+cp.execFileSync(process.execPath,['--check',js],{stdio:'inherit'});
+console.log('UNDON_V5_PURCHASE_UI_PASS');
