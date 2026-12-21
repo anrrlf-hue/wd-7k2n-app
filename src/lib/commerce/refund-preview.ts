@@ -52,10 +52,18 @@ export async function refundPreview(req:Request,mode:Mode){
   }
   const {data,error}=await db.rpc('undon_refund_preview_action',{p_actor:actor,p_role:role,p_action:action,p_payload:payload});
   if(error){const known=['ROLE_DENIED','CASE_ACCESS_DENIED','ORDER_ACCESS_DENIED','INVALID_REFUND_AMOUNT','PENDING_REQUEST_EXISTS','REQUEST_NOT_PENDING','ALREADY_REFUNDED','FIXTURE_LIMIT','REQUEST_LIMIT','INVALID_REASON','INVALID_DECISION'];const code=known.find(k=>error.message===k)||'REFUND_STORAGE_ERROR';return reply({error:code},code.endsWith('DENIED')?403:code==='REFUND_STORAGE_ERROR'?503:409,cookie);}
-  if(action==='list'&&mode==='account'){
-   const {data:orders,error:e}=await db.from('undon_orders').select('id,product,created_at').eq('owner_id',actor).eq('mode','preview-test').eq('state','approved').order('created_at',{ascending:false}).limit(100);
+  if(action==='list'&&mode!=='qa'){
+   const cases=Array.isArray(data?.cases)?data.cases:[];
+   const ids=cases.map((c:{source_order_id?:string})=>c.source_order_id).filter((v:unknown)=>typeof v==='string');
+   const cols='id,job_id,product,amount,mode,state,created_at,approved_at,supplied_at';
+   let query=db.from('undon_orders').select(cols).eq('mode','preview-test');
+   if(mode==='account')query=query.eq('owner_id',actor).eq('state','approved');
+   else if(!ids.length)return reply({...data,orders:[]},200,cookie);
+   else query=query.in('id',ids);
+   const {data:orders,error:e}=await query.order('created_at',{ascending:false}).limit(100);
    if(e)return reply({error:'ORDER_STORAGE_ERROR'},503);
-   return reply({...data,orders},200,cookie);
+   const index=new Map((orders??[]).map(o=>[o.id,o]));
+   return reply({...data,cases:cases.map((c:{source_order_id:string})=>({...c,order:index.get(c.source_order_id)??null})),orders:mode==='account'?orders:[]},200,cookie);
   }
   return reply(data,200,cookie);
  }catch{return reply({error:'REFUND_ACCESS_OR_REQUEST_DENIED'},403);}
