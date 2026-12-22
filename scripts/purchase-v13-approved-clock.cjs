@@ -14,6 +14,7 @@ s=once(s,"export function calculatedSubject(b:Birth,label:string,referenceDate:s
 const a="const options=calendarOptions(b),input={...solar,hour:b.hour??12,minute:b.minute??0,...options,...knownTime&&b.gender!=='unknown'?{gender:b.gender==='남'?'male' as const:'female' as const}:{}};";
 const b=[
  "const options=calendarOptions(b);",
+ " const wallDay=new Date(Date.UTC(solar.year,solar.month-1,solar.day));if(wallDay.getUTCFullYear()!==solar.year||wallDay.getUTCMonth()+1!==solar.month||wallDay.getUTCDate()!==solar.day)throw Error('INVALID_BIRTH_DATE');",
  " const corrected=usesKoreanBirthClockCorrection(b)?new Date(Date.UTC(solar.year,solar.month-1,solar.day,b.hour!,b.minute!)-30*60000):null;",
  " const clock=corrected?{year:corrected.getUTCFullYear(),month:corrected.getUTCMonth()+1,day:corrected.getUTCDate(),hour:corrected.getUTCHours(),minute:corrected.getUTCMinutes()}:{...solar,hour:b.hour??12,minute:b.minute??0};",
  " const input={...clock,...options,...knownTime&&b.gender!=='unknown'?{gender:b.gender==='남'?'male' as const:'female' as const}:{}};"
