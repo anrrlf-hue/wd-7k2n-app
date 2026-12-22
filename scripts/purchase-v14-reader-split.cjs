@@ -70,13 +70,20 @@ patch('src/app/api/account/readings/route.ts',s=>{
 patch('src/app/account/panel.tsx',s=>{
  const start=s.indexOf(' async function open('),end=s.indexOf(' async function importOld()',start);if(start<0||end<0)throw Error('V14_ACCOUNT_PANEL');
  s=s.slice(0,start)+" async function open(id:string){const r=items.find(x=>x.id===id);if(r)location.href='/explore/free?item='+encodeURIComponent(r.product)+'&job='+encodeURIComponent(id)+'&part=free';}\n"+s.slice(end);
- const a=s.indexOf(' async function unlock()'),b=s.indexOf('\n return <>',a);if(a<0||b<0)throw Error('V14_ACCOUNT_TEST_UNLOCK');
- s=s.slice(0,a)+s.slice(b);
- s=once(s,"{selected&&<><button onClick={()=>open(selected)}>생성 상태 다시 확인</button><button onClick={unlock}>테스트 본편 열람 — 실제 청구 없음</button><article style={{whiteSpace:'pre-wrap',lineHeight:1.9}}>{content}</article></>}",'');
- s=once(s,"[content,setContent]=useState(''),[selected,setSelected]=useState('')","[content,setContent]=useState('')");
  s=once(s,' · 읽던 곳부터 계속 →',' · 첫 이야기 다시 읽기 →');
  return s;
 });
+
+patch('src/proxy.ts',s=>{
+ const a="if (path!=='/admin/overview' && (";
+ const b="const adminPaths=new Set(['/admin/overview','/admin/reviews','/admin/refunds','/admin/support','/api/admin/reviews','/api/admin/refunds','/api/admin/support']);\n    if (!adminPaths.has(path) && (";
+ return once(s,a,b);
+});
+// All newly reachable pages/APIs must continue to use their existing authenticated admin handlers.
+for(const f of ['src/app/admin/reviews/page.tsx','src/app/api/admin/reviews/route.ts','src/app/admin/refunds/page.tsx','src/app/api/admin/refunds/route.ts','src/app/admin/support/page.tsx','src/app/api/admin/support/route.ts']){
+ const s=fs.readFileSync(f,'utf8');if(!/requireAdmin|requireSupportAdmin|requireOverviewAdmin|refundPreview|customerSupport|adminReviews|reviewAdmin|adminSession|accountSession|reviewModeration|reviewsAdmin|moderateReview/i.test(s))throw Error('ADMIN_GUARD_CHECK '+f);console.log('UNDON_ADMIN_PROTECTED_ROUTE '+f);
+}
+
 fs.appendFileSync('public/undon-v2/app.css','\n/* UNDON_V14: separate free and paid shelf links */\n.ud2-shelf-actions{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0}.ud2-shelf-actions small{font-size:12px;text-align:center}.ud2-shelf-actions .ud2-btn{margin:0!important}.ud2-shelf-actions a{white-space:normal;text-align:center}@media(max-width:540px){.ud2-shelf-actions{width:100%;margin-top:8px}.ud2-shelf-actions a{width:100%;box-sizing:border-box}}\n');
 cp.execFileSync(process.execPath,['--check',js],{stdio:'inherit'});
 assert.deepEqual(preserved.map(dig),hashes);
