@@ -56,7 +56,7 @@ patch(js,s=>{
  s=once(s,"<div class=\"ud2-read-top\"><span>'+enc(p.name)+'</span><div class=\"ud2-font-controls\">","<div class=\"ud2-read-top\">'+link('/explore/my','← 내 풀이','ud2-back')+link(checkpointHref(activeRecord.report.product,activeRecord.access.jobId),'첫 이야기 다시 읽기','ud2-back')+'<span>'+enc(p.name)+'</span><div class=\"ud2-font-controls\">");
 
  // Hide only completed historical drafts from the shelf; never delete persisted account state.
- s=once(s,"function shelf(){","function visibleShelfDrafts(drafts,rows){return Object.fromEntries(Object.entries(drafts).filter(([id,entry])=>{const started=Number(entry?.draft?.createdAt)||0;return !started||!rows.some(r=>r.product===id&&r.state==='complete'&&Date.parse(r.createdAt)>=started)}))}\nfunction shelf(){");
+ s=once(s,"function shelf(){","function visibleShelfDrafts(drafts,rows){return Object.fromEntries(Object.entries(drafts).filter(([id,entry])=>{const started=Number(entry?.draft?.createdAt)||0;return !started||!rows.some(r=>r.product===id&&r.state==='complete'&&new Date(r.createdAt).getTime()>=started)}))}\nfunction shelf(){");
  s=once(s,"const groups=groupedShelfReadings(server),drafts=member?read(sessionStorage,DRAFT,{}):{};","const groups=groupedShelfReadings(server),drafts=member?visibleShelfDrafts(read(sessionStorage,DRAFT,{}),server):{};");
  s=once(s,"function socialProof(id,writeReview=false){","function socialProof(id,writeReview=false,alreadyPurchased=false){");
  s=once(s,"reward=!products[id]?.daily;","reward=!products[id]?.daily&&!alreadyPurchased;");
@@ -111,7 +111,7 @@ const draftFn=source.slice(source.indexOf('function visibleShelfDrafts('),source
 const draftFilter=vm.runInNewContext(draftFn+'\nvisibleShelfDrafts');
 const drafts={today:{draft:{createdAt:1000}},year:{draft:{createdAt:3000}},love:{draft:{}},wealth:{draft:{createdAt:1000}}};
 const row=(product,state,time)=>({product,state,createdAt:new Date(time).toISOString()});
-assert.deepEqual(Object.keys(draftFilter(drafts,[row('today','complete',2000),row('year','complete',2000),row('wealth','failed',2000)])).sort(),['love','wealth','year']);
+assert.deepEqual(Object.keys(draftFilter(drafts,[{product:'today',state:'complete',createdAt:2000},row('year','complete',2000),row('wealth','failed',2000)])).sort(),['love','wealth','year']);
 assert.equal(Object.keys(drafts).length,4);
 console.log('UNDON_V14_SHELF_DRAFT_PASS completed filtered; newer, unknown and failed retained; no mutation');
 (async()=>{for(const [label,part,approved,unlocked,refund,expected] of [['free-complete','free',false,false,false,'free'],['free-paid-failed','free',true,false,false,'free'],['free-paid-complete','free',true,true,false,'free'],['paid-failed','paid',true,false,false,'reader'],['paid-complete','paid',true,true,false,'reader'],['paid-denied','paid',false,false,false,'free'],['paid-refunded','paid',true,false,true,'free']]){
