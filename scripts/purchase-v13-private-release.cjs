@@ -55,8 +55,10 @@ async function main(){
  cp.execFileSync('curl',['-fsSL',root+'e89b1d18567ddbf8f4dedb2f73514490065484c7/scripts/purchase-v11-launch-review.cjs','-o',launch],{stdio:'inherit'});run(launch);
  const entry='/tmp/undon-v12-direct-home.cjs';
  cp.execFileSync('curl',['-fsSL',root+'be05466c4991702a43cf47a5ea57f293cbcc4688/scripts/purchase-v12-direct-home.cjs','-o',entry],{stdio:'inherit'});run(entry);
+ const clock='/tmp/undon-v13-clock.cjs';
+ cp.execFileSync('curl',['-fsSL',root+'7474dbb42b0445d98625648f50c51b7db7837429/scripts/purchase-v13-approved-clock.cjs','-o',clock],{stdio:'inherit'});run(clock);
  const member='/tmp/undon-v13-member.cjs';
- cp.execFileSync('curl',['-fsSL',root+'f5ef0eae3ca5fae1e60aeab5d131f90e7ab755b4/scripts/purchase-v13-member-experience.cjs','-o',member],{stdio:'inherit'});run(member);
+ cp.execFileSync('curl',['-fsSL',root+'b526788323084493465da81116dda603ec69c5b2/scripts/purchase-v13-member-experience.cjs','-o',member],{stdio:'inherit'});run(member);
  console.log('UNDON_PRIVATE_REFUND_RELEASE_READY');
 }
 main().catch(e=>{console.error('UNDON_PRIVATE_RELEASE_FAILED '+String(e.message));process.exitCode=2});
