@@ -79,6 +79,8 @@ patch('src/proxy.ts',s=>{
  const b="const adminPaths=new Set(['/admin/overview','/admin/reviews','/admin/refunds','/admin/support','/api/admin/reviews','/api/admin/refunds','/api/admin/support']);\n    if (!adminPaths.has(path) && (";
  return once(s,a,b);
 });
+// Use the verified single representative's existing overview allowlist only when a dedicated admin list has not been configured. Never widen an explicitly configured list.
+patch('src/lib/commerce/admin.ts',s=>once(s,"(process.env.UNDON_ADMIN_USER_IDS??'').split(',').filter(Boolean)","(process.env.UNDON_ADMIN_USER_IDS??process.env.UNDON_OVERVIEW_ADMIN_IDS??'').split(',').map(x=>x.trim()).filter(Boolean)"));
 // All newly reachable pages/APIs must continue to use their existing authenticated admin handlers.
 for(const f of ['src/app/admin/reviews/page.tsx','src/app/api/admin/reviews/route.ts','src/app/admin/refunds/page.tsx','src/app/api/admin/refunds/route.ts','src/app/admin/support/page.tsx','src/app/api/admin/support/route.ts']){
  const s=fs.readFileSync(f,'utf8');if(!/requireAdmin|requireSupportAdmin|requireOverviewAdmin|refundPreview|customerSupport|adminReviews|reviewAdmin|adminSession|accountSession|reviewModeration|reviewsAdmin|moderateReview/i.test(s))throw Error('ADMIN_GUARD_CHECK '+f);console.log('UNDON_ADMIN_PROTECTED_ROUTE '+f);
