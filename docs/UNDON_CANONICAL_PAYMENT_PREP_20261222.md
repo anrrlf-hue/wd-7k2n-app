@@ -1,0 +1,16 @@
+# 운·돈 결제 환경 통합 — 2026-12-22 KST
+## 기준 및 승인
+기존 회원·풀이·고객 데이터 유지. 실제 결제 연결/청구 전까지 준비 및 검수. 대표 승인: 기존 PayApp sensitive 변수 적용 대상에 Preview 추가, 실제 결제 잠금 유지. 값 조회/복사/로그 출력 없음. 
+## 운영 경로와 원인
+- 기존 공개 호스트는 Vercel Preview를 공식 서비스로 사용, Supabase canonical saju-preview-test (xuqrvexzoykusyswdroj). 기존 원고 접근 암호화/HMAC은 현재 OPENAI_API_KEY와 결합되어 있으므로 DB/키 교체 또는 Production 승격은 기존 열람을 훼손할 위험. 별도 saju-finance 프로젝트 read-only 접근 timeout, 이전 DB에 작업하지 않음.
+- 원본 스냅샷 dpl_Ev4JVXXwBp2CWaLmetRxLerzGZ4a. 기존 V14+12시간 보정 pin 0f6750e991d13efa42c2efd2598dc3bd55ac0844. 이전 실제 운영 dpl_DjgfPEjQKZN3uaW53U5HucN4Q5KA.
+- 실제 배포 기존 Vercel API redeploy route (프로젝트 Git 연결 없음); GitHub branch fix/undon-purchase-design-v2-20261221. 재현 pin c8ccddf7f95d346b3df6540914c36a285501ba3c, scripts/undon-canonical-payment-prep.cjs. Build command: curl -fsSL https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/c8ccddf7f95d346b3df6540914c36a285501ba3c/scripts/undon-canonical-payment-prep.cjs -o /tmp/undon-pay-prep.cjs && node /tmp/undon-pay-prep.cjs && npm run build
+- 기존 PayApp sensitive 4개 Production + Preview 범위 적용, UNDON_PAYAPP_LIVE=0 양쪽 명시. actual provider request/feedback locked, wrong canonical DB also blocks requests. 관리자 전용 /api/admin/payment-readiness (설정 개수/형식/잠금/주문·통보 집계), 비회원 403; 비밀값 없음.
+## 실제 검수
+- 초기 잠금 후보 dpl_D5pkgk71DnCoQrYfNtTdTsaXgRJF READY. 최종 dpl_7vV2g9ECD5wJJtMvuimKjXUaMXNE READY -> undonsaju.com + saju-product-preview-anrrlf-6100.vercel.app 모두 alias 확인. 
+- 최종 빌드: UNDON_PAY_PREP_ENV {"canonicalData":true,"credentialNamesConfigured":4,"credentialFormatReady":true,"chargeEnabled":false,"liveFlag":"0"}; UNDON_PAY_PREP_GUARD_PASS (0 outbound calls, flag0, wrong DB, blocked protocol and feedback). 
+- 전후 동일: auth users 3, profile 1, saved state 6, orders 1 (live 0), reviews 2, support 1, replies 1, callback notifications 0, storage objects 1819 (test/guest 포함; 고객 원고수 아님). listAccountJobs real canonical DB: 2 complete, unlocked 0, identical identifier/state digest 60ab679387955fd5bd103175f3d072f77b6432b4166a8ea18e6c795381ee7333. Raw content not logged. No user data migrated/deleted/updated.
+- 실제 DB rollback 시험: forged TID, mismatched amount, approval, duplicate, out-of-order, partial, duplicate partial, excess, full refund, late approval; 0 persisted live orders and notifications. RLS and RPC service_role-only. 
+- 공식+검수 도메인 각각 prices HTTP200 chargeAmount 0 mode preview-test 13 products; admin readiness unauth 403; account readings unauth 403; my page HTTP200. 후보 admin/refunds and payment/result HTTP200. Original UI, approved 26 stories, engine, stored reading and encryption paths SHA preserved; V14 and 12 clock tests pass. 
+## 제한 및 다음 작업
+실제 PG 승인/취소/환불, 실서명 콜백, 외부 가맹점 활성성, 모바일 결제창, 최종 배포 로그인 상태의 신규 관리자 endpoint UI 검수는 미실시. 기존 V14 authenticated QA is prior evidence, not final payment test. Current official runtime remains Preview (data preservation), not separate Production DB. Preview secret scope broadened by explicit approval; never print values, live flag lock. Do not set flag1 until explicit launch approval and external verification plan; preserve preview 0-charge reading QA meanwhile. No real provider calls, actual payment or refund. Rollback locked candidate dpl_D5pkgk71DnCoQrYfNtTdTsaXgRJF or prior V14 (older gate); keep explicit flag0 and check aliases before updating. No Chrome tabs opened in this task. 
