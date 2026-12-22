@@ -1,12 +1,12 @@
 'use strict';
 const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto'),assert=require('node:assert/strict'),os=require('node:os'),path=require('node:path');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'undon-tarot-reread-'));
-const composer=path.join(dir,'undon-story-prod.cjs');
-cp.execFileSync('curl',['-fsSL','https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/cae7bc7765447e6b71f9b2d830de0d6dc4b423a2/scripts/undon-story-prod.cjs','-o',composer],{stdio:'inherit',timeout:30000});
+const composer=path.join(dir,'undon-story-year-ui.cjs');
+cp.execFileSync('curl',['-fsSL','https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/52461dd4d5a1945b9e70e8688466db5244ebc3f6/scripts/undon-story-year-ui.cjs','-o',composer],{stdio:'inherit',timeout:30000});
 cp.execFileSync(process.execPath,[composer],{stdio:'inherit',timeout:600000});
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
 const f='public/undon-v2/app.js',source=fs.readFileSync(f,'utf8');
-assert.equal(sha(source),"3b9866e09c32363a2584f7554e9c57158e0b65f3a333c94168caab1edf83b8be",'Must match exact latest official deployed app.js; do not roll back any previous change');
+assert.equal(sha(source),"0996992696bd9ad71aa2010391784b4663dd1f6d6c5730f917c19ab319b9d245",'Must match exact latest official deployed app.js; do not roll back any previous change');
 const keep=['public/undon-v2/app.css','src/lib/r37/live-job.ts','src/lib/r37/report-access.ts','src/lib/r37/c36-engine/v11-final/products/c36-signature-stories.json','src/lib/commerce/live-refund.ts','src/lib/commerce/payapp-protocol.ts','src/components/live-refund-panel.tsx'];
 const preserved=keep.map(p=>sha(fs.readFileSync(p)));
 const old="function updateVisualArea(){const el=root.querySelector('#ud2-visuals');if(el&&activeReport)el.innerHTML=screen.name==='free'?(visualState?.status==='ready'?manseResults(visualState.data):''):screen.name==='offer'?visualArea(activeReport):bookVisualArea(activeReport)}",next="function updateVisualArea(){const el=root.querySelector('#ud2-visuals');if(el&&activeReport)el.innerHTML=screen.name==='free'?(visualState?.status==='ready'?manseResults(visualState.data):''):screen.name==='offer'||designBookAll(activeReport.product)?visualArea(activeReport):bookVisualArea(activeReport)}";
