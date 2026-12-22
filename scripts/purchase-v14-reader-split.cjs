@@ -68,7 +68,7 @@ patch('src/app/api/account/readings/route.ts',s=>{
  " const paid=new Set((orders.data||[]).filter(x=>x.state==='approved'&&Number(x.refunded_amount||0)<Number(x.amount||0)||x.state==='approved'&&Number(x.amount||0)===0).map(x=>x.job_id));",
  " // An earlier test grant may exist only in encrypted job storage, not in the commerce table. Reconcile each owned job, never expose the underlying snapshot.",
  " const checked: Array<(typeof readings)[number]&{paymentApproved:boolean}>=[];",
- " for(let i=0;i<readings.length;i+=4){checked.push(...await Promise.all(readings.slice(i,i+4).map(async r=>{if(r.unlocked)return {...r,paymentApproved:true};try{const snap=await jobSnapshot(owner,r.id);return {...r,paymentApproved:!snap.refundRevoked&&!!(snap.paymentApproved||snap.unlocked||paid.has(r.id))};}catch{return {...r,paymentApproved:paid.has(r.id)};}})));}",
+ " for(let i=0;i<readings.length;i+=4){checked.push(...await Promise.all(readings.slice(i,i+4).map(async r=>{if(r.unlocked)return {...r,paymentApproved:true};try{const snap=await jobSnapshot(owner,r.id);return {...r,paymentApproved:!snap.refundRevoked&&!!(('paymentApproved' in snap&&snap.paymentApproved===true)||snap.unlocked||paid.has(r.id))};}catch{return {...r,paymentApproved:paid.has(r.id)};}})));}",
  " return Response.json({readings:checked},{headers:{'Cache-Control':'private, no-store'}});",
  "}catch(e){return Response.json({error:(e as Error).message},{status:403,headers:{'Cache-Control':'no-store'}});}}"
  ].join('\n')+'\n';
