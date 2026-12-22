@@ -54,6 +54,13 @@ patch(js,s=>{
  s=once(s,"function markPaidIssue(record,e,snapshot){if(!record?.report?.id)return;","function markPaidIssue(record,e,snapshot){if(screen.name==='free'&&screen.job&&screen.part==='free')return;if(!record?.report?.id)return;");
  s=once(s,"function onPaidProgress(record,snap){","function onPaidProgress(record,snap){\n if(screen.name==='free'&&screen.job&&screen.part==='free')return;");
  s=once(s,"<div class=\"ud2-read-top\"><span>'+enc(p.name)+'</span><div class=\"ud2-font-controls\">","<div class=\"ud2-read-top\">'+link('/explore/my','← 내 풀이','ud2-back')+link(checkpointHref(activeRecord.report.product,activeRecord.access.jobId),'첫 이야기 다시 읽기','ud2-back')+'<span>'+enc(p.name)+'</span><div class=\"ud2-font-controls\">");
+
+ // Hide only completed historical drafts from the shelf; never delete persisted account state.
+ s=once(s,"function shelf(){","function visibleShelfDrafts(drafts,rows){return Object.fromEntries(Object.entries(drafts).filter(([id,entry])=>{const started=Number(entry?.draft?.createdAt)||0;return !started||!rows.some(r=>r.product===id&&r.state==='complete'&&Date.parse(r.createdAt)>=started)}))}\nfunction shelf(){");
+ s=once(s,"const groups=groupedShelfReadings(server),drafts=member?read(sessionStorage,DRAFT,{}):{};","const groups=groupedShelfReadings(server),drafts=member?visibleShelfDrafts(read(sessionStorage,DRAFT,{}),server):{};");
+ s=once(s,"function socialProof(id,writeReview=false){","function socialProof(id,writeReview=false,alreadyPurchased=false){");
+ s=once(s,"reward=!products[id]?.daily;","reward=!products[id]?.daily&&!alreadyPurchased;");
+ s=once(s,"+link('/explore/my','내 풀이로 →','ud2-btn secondary')+'</section>';}", "+link('/explore/my','내 풀이로 →','ud2-btn secondary')+'<details class=\"ud2-after-reading-more ud2-purchase-extras\"><summary>후기 · 다른 운세</summary>'+socialProof(id,true,true)+readingExtras(id)+'</details></section>';}");
  return s;
 });
 patch('src/app/api/account/readings/route.ts',s=>{
@@ -100,6 +107,13 @@ cp.execFileSync(process.execPath,['--check',js],{stdio:'inherit'});
 assert.deepEqual(preserved.map(dig),hashes);
 // Execute the actual patched checkpoint function against independently constructed server snapshots.
 const source=fs.readFileSync(js,'utf8'),fn=source.slice(source.indexOf('async function openCheckpoint(){'),source.indexOf('\nfunction bridgeReady()'));
+const draftFn=source.slice(source.indexOf('function visibleShelfDrafts('),source.indexOf('\nfunction shelf(){',source.indexOf('function visibleShelfDrafts(')));
+const draftFilter=vm.runInNewContext(draftFn+'\nvisibleShelfDrafts');
+const drafts={today:{draft:{createdAt:1000}},year:{draft:{createdAt:3000}},love:{draft:{}},wealth:{draft:{createdAt:1000}}};
+const row=(product,state,time)=>({product,state,createdAt:new Date(time).toISOString()});
+assert.deepEqual(Object.keys(draftFilter(drafts,[row('today','complete',2000),row('year','complete',2000),row('wealth','failed',2000)])).sort(),['love','wealth','year']);
+assert.equal(Object.keys(drafts).length,4);
+console.log('UNDON_V14_SHELF_DRAFT_PASS completed filtered; newer, unknown and failed retained; no mutation');
 (async()=>{for(const [label,part,approved,unlocked,refund,expected] of [['free-complete','free',false,false,false,'free'],['free-paid-failed','free',true,false,false,'free'],['free-paid-complete','free',true,true,false,'free'],['paid-failed','paid',true,false,false,'reader'],['paid-complete','paid',true,true,false,'reader'],['paid-denied','paid',false,false,false,'free'],['paid-refunded','paid',true,false,true,'free']]){
  const route={name:'free',item:'year',job:'A'.repeat(43),part},report={id:'fixture',product:'year',manuscript:{paragraphs:['free','paid'],previewEnd:1}},snap={id:route.job,product:'year',state:label.includes('failed')?'failed':'complete',paymentApproved:approved,unlocked,refundRevoked:refund,freeChapters:[{text:'one'},{text:'two'},{text:'three'}],receipt:{report,access:{sealed:'fixture'}}};
  let opened=0;const box={screen:route,stopPaidWait(){},paidLive:null,paidRecovery:null,liveTask:null,activeRecord:null,activeReport:null,full:false,liveSnapshot:null,visualState:null,visualTicket:0,freeChapterKey:'',checkpointLoading:null,render(){},jsonFetch:async()=>snap,launchAvailable:()=>true,records:()=>[],liveJobs:()=>({}),liveId:()=>null,products:{year:{}},saveRecord:r=>r,safePreview:r=>({...r,manuscript:{...r.manuscript,paragraphs:['free']}}),history:{replaceState(){}},flowHref:()=>'/full',checkpointHref:()=>'/free',openSaved:async()=>{opened++},loadVisuals(){},liveMessage:e=>e.message,err:''};
