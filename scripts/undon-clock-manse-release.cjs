@@ -8,8 +8,8 @@ const os = require('node:os');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const baseComposerUrl = 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/f86847b7de9084ca22e3c908b02362be229692df/scripts/purchase-v14-private-release.cjs';
-const baseComposerHash = 'b52fc5b8103b3a60aae873e86c7fa01e96513b4afc7ba2f535f658601716ff3c';
+const baseComposerUrl = 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/b030bf2ab173313f9544c48e0bc2343ddbcf540d/scripts/purchase-v14-private-release.cjs';
+const baseComposerHash = 'f99a2deec368d1c7ce2205da7fcd700a0d41d4cae0c72a3ff143321990c3fe71';
 const ziMessage = '자시는 날짜 경계를 지나므로 태어난 시와 분을 정확히 입력해 주세요.';
 const approvedStories = 'src/lib/r37/c36-engine/v11-final/products/c36-signature-stories.json';
 const storiesHash = '1a13748bd9ead3fda2425c23acb26a704123d8fdc660cd844bb6c1a1fe51a3bd';
