@@ -55,6 +55,9 @@ patch(js,s=>{
  s=once(s,"function onPaidProgress(record,snap){","function onPaidProgress(record,snap){\n if(screen.name==='free'&&screen.job&&screen.part==='free')return;");
  s=once(s,"<div class=\"ud2-read-top\"><span>'+enc(p.name)+'</span><div class=\"ud2-font-controls\">","<div class=\"ud2-read-top\">'+link('/explore/my','← 내 풀이','ud2-back')+link(checkpointHref(activeRecord.report.product,activeRecord.access.jobId),'첫 이야기 다시 읽기','ud2-back')+'<span>'+enc(p.name)+'</span><div class=\"ud2-font-controls\">");
 
+ // A finished free daily or paid book can receive the same native review; do not offer a coupon for an already owned book.
+ s=once(s,"${unlocked?'본편 보유':'첫 이야기'}","${p.daily?'무료 운세':unlocked?'본편 보유':'첫 이야기'}");
+ s=once(s,"${guestSaveButton()||link('/explore/my','내 풀이로 →','ud2-btn secondary')}</div>`:''}</article></main>`;","${guestSaveButton()||link('/explore/my','내 풀이로 →','ud2-btn secondary')}${(webReview||activeRecord?.access?.jobId)?'<details class=\"ud2-after-reading-more\"><summary>후기 남기기</summary>'+socialProof(r.product,true,true)+'</details>':''}</div>`:''}</article></main>`;");
  // Hide only completed historical drafts from the shelf; never delete persisted account state.
  s=once(s,"function shelf(){","function visibleShelfDrafts(drafts,rows){return Object.fromEntries(Object.entries(drafts).filter(([id,entry])=>{const started=Number(entry?.draft?.createdAt)||0;return !started||!rows.some(r=>r.product===id&&r.state==='complete'&&new Date(r.createdAt).getTime()>=started)}))}\nfunction shelf(){");
  s=once(s,"const groups=groupedShelfReadings(server),drafts=member?read(sessionStorage,DRAFT,{}):{};","const groups=groupedShelfReadings(server),drafts=member?visibleShelfDrafts(read(sessionStorage,DRAFT,{}),server):{};");
