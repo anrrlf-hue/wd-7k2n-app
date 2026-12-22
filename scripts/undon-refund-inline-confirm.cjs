@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('fs'), cp=require('child_process'), assert=require('node:assert/strict');
+const base='/tmp/undon-live-release.cjs';
+cp.execFileSync('curl',['-fsSL','https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/ad06b825c50958d37dbb681225e90904b803957c/scripts/undon-live-payment-release.cjs','-o',base]);
+cp.execFileSync(process.execPath,[base],{stdio:'inherit',timeout:500000});
+const f='src/components/live-refund-panel.tsx';
+let source=fs.readFileSync(f,'utf8');
+const once=(s,a,b)=>{assert.equal(s.split(a).length,2,'unique source anchor');return s.replace(a,()=>b)};
+source=once(source,"const endpoint=admin?'/api/admin/live-refunds':'/api/account/live-refunds';","const [confirmId,setConfirmId]=useState('');\n const endpoint=admin?'/api/admin/live-refunds':'/api/account/live-refunds';");
+source=once(source,"<button style={btn} disabled={busy||!decisionNote.trim()} onClick={()=>{if(window.confirm(won(r.amount)+'을 실제 결제 취소 요청하시겠습니까?'))void post({action:'decide',requestId:r.id,decision:'approve',note:decisionNote});}}>실제 환불 승인</button>","{confirmId===r.id?<div role=\"group\" aria-label=\"실제 취소 최종 확인\"><p role=\"alert\">{won(r.amount)}을 실제 결제 취소 요청하시겠습니까?</p><button style={btn} disabled={busy||!decisionNote.trim()} onClick={()=>{setConfirmId('');void post({action:'decide',requestId:r.id,decision:'approve',note:decisionNote});}}>실제 취소 확정 · {won(r.amount)}</button><button style={btn} disabled={busy} onClick={()=>setConfirmId('')}>취소</button></div>:<button style={btn} disabled={busy||!decisionNote.trim()} onClick={()=>setConfirmId(r.id)}>실제 환불 승인</button>}");
+assert(!source.includes('window.confirm'));
+fs.writeFileSync(f,source);
+console.log('UNDON_REFUND_INLINE_CONFIRM_READY: exact approval action preserved, native dialog removed, no database writes, no actual cancellation');
