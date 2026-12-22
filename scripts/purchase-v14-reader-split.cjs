@@ -51,6 +51,9 @@ patch(js,s=>{
  s=once(s,"if(snap.unlocked&&snap.receipt&&snap.receipt.report.id===record.report.id&&activeRecord?.report.id===record.report.id){","if(snap.unlocked&&snap.receipt&&snap.receipt.report.id===record.report.id&&activeRecord?.report.id===record.report.id&&screen.name!=='free'){");
  s=once(s,"if(record.unlocked||full){screen.name='reader';history.replaceState({},'',flowHref('reader',record))}","if((record.unlocked||full)&&wanted!=='free'){screen.name='reader';history.replaceState({},'',flowHref('reader',record))}");
  s=once(s,"else if(record.unlocked&&record.access?.sealed&&record.access?.grant&&!full)","else if(record.unlocked&&record.access?.sealed&&record.access?.grant&&!full&&screen.name!=='free')");
+ s=once(s,"function markPaidIssue(record,e,snapshot){if(!record?.report?.id)return;","function markPaidIssue(record,e,snapshot){if(screen.name==='free'&&screen.job&&screen.part==='free')return;if(!record?.report?.id)return;");
+ s=once(s,"function onPaidProgress(record,snap){","function onPaidProgress(record,snap){\n if(screen.name==='free'&&screen.job&&screen.part==='free')return;");
+ s=once(s,"<div class=\"ud2-read-top\"><span>'+enc(p.name)+'</span><div class=\"ud2-font-controls\">","<div class=\"ud2-read-top\">'+link('/explore/my','← 내 풀이','ud2-back')+link(checkpointHref(activeRecord.report.product,activeRecord.access.jobId),'첫 이야기 다시 읽기','ud2-back')+'<span>'+enc(p.name)+'</span><div class=\"ud2-font-controls\">");
  return s;
 });
 patch('src/app/api/account/readings/route.ts',s=>{
@@ -63,7 +66,10 @@ patch('src/app/api/account/readings/route.ts',s=>{
  " const orders=await db.from('undon_orders').select('job_id,state,amount,refunded_amount').eq('owner_id',user.id);",
  " if(orders.error)throw Error('ACCOUNT_STORAGE_NOT_READY');",
  " const paid=new Set((orders.data||[]).filter(x=>x.state==='approved'&&Number(x.refunded_amount||0)<Number(x.amount||0)||x.state==='approved'&&Number(x.amount||0)===0).map(x=>x.job_id));",
- " return Response.json({readings:readings.map(r=>({...r,paymentApproved:paid.has(r.id)}))},{headers:{'Cache-Control':'private, no-store'}});",
+ " // An earlier test grant may exist only in encrypted job storage, not in the commerce table. Reconcile each owned job, never expose the underlying snapshot.",
+ " const checked: Array<(typeof readings)[number]&{paymentApproved:boolean}>=[];",
+ " for(let i=0;i<readings.length;i+=4){checked.push(...await Promise.all(readings.slice(i,i+4).map(async r=>{if(r.unlocked)return {...r,paymentApproved:true};try{const snap=await jobSnapshot(owner,r.id);return {...r,paymentApproved:!snap.refundRevoked&&!!(snap.paymentApproved||snap.unlocked||paid.has(r.id))};}catch{return {...r,paymentApproved:paid.has(r.id)};}})));}",
+ " return Response.json({readings:checked},{headers:{'Cache-Control':'private, no-store'}});",
  "}catch(e){return Response.json({error:(e as Error).message},{status:403,headers:{'Cache-Control':'no-store'}});}}"
  ].join('\n')+'\n';
 });
@@ -71,6 +77,9 @@ patch('src/app/account/panel.tsx',s=>{
  const start=s.indexOf(' async function open('),end=s.indexOf(' async function importOld()',start);if(start<0||end<0)throw Error('V14_ACCOUNT_PANEL');
  s=s.slice(0,start)+" async function open(id:string){const r=items.find(x=>x.id===id);if(r)location.href='/explore/free?item='+encodeURIComponent(r.product)+'&job='+encodeURIComponent(id)+'&part=free';}\n"+s.slice(end);
  s=once(s,' · 읽던 곳부터 계속 →',' · 첫 이야기 다시 읽기 →');
+ const names={life:'평생사주',year:'2027년 신년운세',love:'연애운',reunion:'이별·재회운',marriage:'결혼운',compatibility:'연인 궁합',spouse:'부부 궁합',wealth:'재물운',job:'취업·이직운',business:'사업·창업운',tarot:'타로',today:'오늘의 운세',tomorrow:'내일의 운세'};
+ s=s.replace('type Entry=', 'const readingNames:Record<string,string>='+JSON.stringify(names)+';\ntype Entry=');
+ s=once(s,'{x.product} · {new Date(x.createdAt).toLocaleDateString(\'ko-KR\')} · {x.state}',"{readingNames[x.product]||'저장한 풀이'} · {new Date(x.createdAt).toLocaleDateString('ko-KR')} · {x.unlocked?'본편 보유':x.state==='complete'?'저장 완료':x.state==='failed'?'저장된 장 확인':'진행 중'}");
  return s;
 });
 
