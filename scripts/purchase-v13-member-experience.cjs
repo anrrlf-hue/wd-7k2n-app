@@ -127,7 +127,14 @@ fs.writeFileSync(test,[
  "console.log('UNDON_ACTUAL_TIME_BOUNDARY '+JSON.stringify(actual));",
  "for(const c of actual)assert.equal(c.actual,c.expected,'TIME_CORRECTION '+c.hour+':'+c.minute);",
  "const selected=calculatedSubject({...input,hour:6,minute:0,timePrecision:'two-hour'},'QA','2027-01-01').pillars.find(p=>p.pillar==='hour');assert.equal(selected?.branchHanja,'卯');",
- "console.log('UNDON_MEMBER_TIME_BOUNDARY_PASS')"
+ "import {calculateFourPillars,lunarToSolar} from 'manseryeok';",
+ "const raw=calculateFourPillars({year:1999,month:3,day:14,hour:23,minute:40,dayBoundary:'midnight',gender:'male'});",
+ "const midnight=calculatedSubject({...input,hour:0,minute:10},'QA','2027-01-01');assert.equal(midnight.pillars.find(p=>p.pillar==='day')?.ganzhi,raw.dayHanja);assert.equal(midnight.pillars.find(p=>p.pillar==='hour')?.ganzhi,raw.hourHanja);",
+ "const lunar=lunarToSolar(1999,3,15,false),lunarRaw=calculateFourPillars({...lunar,hour:6,minute:30,dayBoundary:'midnight',gender:'male'});const lunarActual=calculatedSubject({...input,calendar:'lunar',hour:7,minute:0},'QA','2027-01-01');assert.equal(lunarActual.pillars.find(p=>p.pillar==='hour')?.ganzhi,lunarRaw.hourHanja);",
+ "assert.throws(()=>calculatedSubject({...input,date:'1999-02-30',hour:7,minute:0},'QA','2027-01-01'));",
+ "import {buildEvidence} from '../src/lib/r37/evidence.ts';",
+ "const evidence=buildEvidence({product:'compatibility',birth:{...input,hour:7,minute:0},partner:{...input,hour:7,minute:30},question:''},new Date('2026-12-22T01:00:00Z'));assert.equal(evidence.subjects[0].pillars.find(p=>p.pillar==='hour').branchHanja,'卯');assert.equal(evidence.subjects[1].pillars.find(p=>p.pillar==='hour').branchHanja,'辰');assert.equal(evidence.birthInputs[0].hour,7);assert.equal(evidence.birthInputs[0].minute,0);",
+ "console.log('UNDON_MEMBER_TIME_BOUNDARY_PASS exact, direct branch, midnight, lunar, invalid date and pair evidence; no model calls')"
 ].join('\n'));
 cp.execFileSync(process.execPath,['--import','./scripts/register-test-typescript.mjs',test],{stdio:'inherit'});
 console.log('UNDON_MEMBER_V13_PASS '+JSON.stringify({accountServerShelf:true,ownerScope:true,profileDate:true,correctedTime:true,support:true,compactMenu:true,stories:26,reviews:28,paidProducts:11,engineChanged:false}));
