@@ -60,7 +60,7 @@ async function main(){
  const member='/tmp/undon-v13-member.cjs';
  cp.execFileSync('curl',['-fsSL',root+'b526788323084493465da81116dda603ec69c5b2/scripts/purchase-v13-member-experience.cjs','-o',member],{stdio:'inherit'});run(member);
  const v14='/tmp/undon-v14-reader.cjs';
- cp.execFileSync('curl',['-fsSL',root+'f526e67994209a91a9cf3d6993842007f54571e0/scripts/purchase-v14-reader-split.cjs','-o',v14],{stdio:'inherit'});run(v14);
+ cp.execFileSync('curl',['-fsSL',root+'f057035d6814c18cd52fbb8b28ed2af2f54179ad/scripts/purchase-v14-reader-split.cjs','-o',v14],{stdio:'inherit'});run(v14);
  console.log('UNDON_PRIVATE_V14_RELEASE_READY');
 }
 main().catch(e=>{console.error('UNDON_PRIVATE_RELEASE_FAILED '+String(e.message));process.exitCode=2});
