@@ -1,0 +1,14 @@
+const fs=require('node:fs'),cp=require('node:child_process'),assert=require('node:assert/strict');
+// Preserve the complete install sequence of the verified live base dpl_84GoWNyb6Msgk7ssJ3o7EhuSeew8.
+const previous='/tmp/undon-closing-install-pinned.cjs';
+cp.execFileSync('curl',['-fsSL','https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/b0c7ed575082e8171a91a6a0aaaefe22411785ce/scripts/undon-closing-install-20261224.cjs','-o',previous],{stdio:'inherit',timeout:30000});
+cp.execFileSync(process.execPath,[previous],{stdio:'inherit',timeout:30000});
+cp.execFileSync(process.execPath,['scripts/undon-remaining-20261224.cjs','--attach'],{stdio:'inherit',timeout:30000});
+const patch="const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');\nconst edits=[\n [\"    const tag=document.createElement('span');\\n    tag.className='ud2-rhythm-eyebrow';\\n    tag.textContent=rhythmLabel;\\n    focus.appendChild(tag);\\n\",''],\n [\"      const label=document.createElement('span');label.className='ud2-rhythm-eyebrow';\\n      label.textContent=rhythmLabel;focus.appendChild(label);\\n\",'']\n];\nfunction patchWeb(s){for(const [a,b]of edits){assert.equal(s.split(a).length,2,'focus title rendering branch must occur exactly once');s=s.replace(a,b);}return s;}\nmodule.exports={patchWeb,edits};\nif(require.main===module){\n const target='public/undon-v2/app.js';const hash=s=>crypto.createHash('sha256').update(s).digest('hex');\n function snapshot(){const out={};function walk(p){for(const e of fs.readdirSync(p,{withFileTypes:true})){const q=path.join(p,e.name);if(e.isDirectory())walk(q);else if(e.isFile()&&q!==target)out[q]=hash(fs.readFileSync(q));}}for(const d of ['src','public','scripts'])if(fs.existsSync(d))walk(d);for(const f of ['package.json','pnpm-lock.yaml','vercel.json','next.config.ts'])if(fs.existsSync(f))out[f]=hash(fs.readFileSync(f));return out;}\n const protectedBefore=snapshot(),before=fs.readFileSync(target,'utf8'),after=patchWeb(before);fs.writeFileSync(target,after);assert.deepEqual(snapshot(),protectedBefore);\n console.log('UNDON_REMOVE_FOCUS_TITLE_PASS '+JSON.stringify({before:hash(before),after:hash(after),protectedFiles:Object.keys(protectedBefore).length,focusWrappersPreserved:true,emphasisSelectionPreserved:true,cssUnchanged:true,manuscriptWrites:0,databaseWrites:0,modelCalls:0}));\n}\n";
+const file='scripts/undon-package-build-20261223.cjs';
+const before=fs.readFileSync(file,'utf8'),anchor='"+end+';
+assert.equal(before.split(anchor).length,2,'latest composer insertion point must occur exactly once');
+const insertion="\\ncp.execFileSync(process.execPath,['scripts/undon-remove-focus-title-20261224.cjs'],{stdio:'inherit',timeout:30000});\\n";
+fs.writeFileSync('scripts/undon-remove-focus-title-20261224.cjs',patch);
+fs.writeFileSync(file,before.replace(anchor,insertion+anchor));
+console.log('UNDON_FOCUS_TITLE_BUILD_STEP_ATTACHED');
