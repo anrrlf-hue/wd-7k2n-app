@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),cp=require('node:child_process'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const prior=cp.execFileSync('curl',['-fsSL','https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/0f43dfc39b2e45cef3237c05926fd356de053c09/scripts/undon-conversion-install-v2-20261226.cjs'],{encoding:'utf8',timeout:120000});
+assert.equal(crypto.createHash('sha256').update(prior).digest('hex'),'36bab452c85f6b34fd7f1a57fa25c743c951c7fb2aceab2665ae65905cd2826d');
+cp.execFileSync(process.execPath,['-'],{input:prior,stdio:['pipe','inherit','inherit'],timeout:180000});
+const diagnostic="'use strict';\nconst fs=require('node:fs');\nfor(const p of ['src/app/api/account/readings/route.ts','src/lib/r37/live-job.ts']){\n const s=fs.readFileSync(p,'utf8');let selected=p.includes('route.ts')?s:s.slice(0,1500);\n if(!p.includes('route.ts'))for(const name of ['listAccountJobs','unlocked','paidDelivery','previewRefundRevoked','originalRefundAwareUnlocked']){\n  const m=new RegExp('(?:export )?async function '+name+'\\\\(').exec(s);if(!m)continue;\n  let end=s.indexOf('\\nexport ',m.index+10);if(end<0)end=s.length;\n  if(end-m.index>13000)end=m.index+13000;\n  selected+='\\nPART '+name+'\\n'+s.slice(m.index,end);\n }\n const b=Buffer.from(selected).toString('base64');\n for(let i=0;i<b.length;i+=900)console.log('SHELF_STATIC '+JSON.stringify({p,i,data:b.slice(i,i+900)}));\n}\n";
+fs.writeFileSync('scripts/undon-shelf-source-diagnostic.cjs',diagnostic);
+const f='scripts/undon-package-build-20261223.cjs',s=fs.readFileSync(f,'utf8'),anchor='"'+'+end+';
+assert.equal(s.split(anchor).length,2);
+fs.writeFileSync(f,s.replace(anchor,"\\ncp.execFileSync(process.execPath,['scripts/undon-shelf-source-diagnostic.cjs'],{stdio:'inherit'});\\n"+anchor));
