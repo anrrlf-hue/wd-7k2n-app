@@ -1,0 +1,27 @@
+name: Obscura Windows read-only smoke
+on:
+  push:
+    branches:
+      - test/obscura-windows-20261227
+    paths:
+      - '.github/workflows/obscura-windows-smoke.yml'
+      - 'tools/obscura/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Obscura and run read-only benchmark
+        shell: pwsh
+        run: ./tools/obscura/windows-smoke.ps1 -ReportPath ./obscura-windows-report.json
+      - name: Upload verified report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: obscura-windows-smoke
+          path: obscura-windows-report.json
+          if-no-files-found: warn
