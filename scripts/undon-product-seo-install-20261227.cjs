@@ -27,23 +27,30 @@ const pageExports=ps.statements.filter(n=>hasMod(n,ts.SyntaxKind.ExportKeyword))
 const siteExports=ss.statements.filter(n=>hasMod(n,ts.SyntaxKind.ExportKeyword)).map(n=>n.name?.getText(ss)||ts.SyntaxKind[n.kind]);
 console.log('UNDON_SEO_SOURCE_SHAPE '+JSON.stringify({pageHash:digest(page),sitemapHash:digest(sitemap),pageExports,siteExports,pageUsesClient:ps.statements.some(n=>ts.isExpressionStatement(n)&&ts.isStringLiteral(n.expression)&&n.expression.text==='use client')}));
 assert.ok(!ps.statements.some(n=>ts.isExpressionStatement(n)&&ts.isStringLiteral(n.expression)&&n.expression.text==='use client'),'SEO metadata requires server route');
-assert.ok(!pageExports.some(x=>/(^|,)(metadata|generateMetadata)(,|$)/.test(x)),'existing metadata must be preserved; review before overlay');
+assert.equal(digest(page),'8244cdc6c43c61f4f2cf702a7c13c1e0ac20667f2041148d4101e1c85a858e54','page baseline changed'); assert.equal(digest(sitemap),'0c5baf6bed3af919cce645fc10f0b19846c658d336afcb8aec67c517f4c21a05','sitemap baseline changed');
+const metadataNodes=ps.statements.filter(n=>hasMod(n,ts.SyntaxKind.ExportKeyword)&&((ts.isFunctionDeclaration(n)&&n.name?.getText(ps)==='generateMetadata')||(ts.isVariableStatement(n)&&n.declarationList.declarations.some(d=>d.name.getText(ps)==='generateMetadata'))));
+assert.equal(metadataNodes.length,1,'expected existing generateMetadata');
+const mn=metadataNodes[0], nm=ts.isFunctionDeclaration(mn)?mn.name:mn.declarationList.declarations.find(d=>d.name.getText(ps)==='generateMetadata').name;
+assert.ok(nm); assert.ok(!ts.isVariableStatement(mn)||mn.declarationList.declarations.length===1,'do not change other exports');
+const me=mn.modifiers.find(m=>m.kind===ts.SyntaxKind.ExportKeyword);
+const pageWithOriginal=page.slice(0,nm.getStart(ps))+'undonExistingGenerateMetadata'+page.slice(nm.end);
+const originalPage=pageWithOriginal.slice(0,me.getStart(ps))+pageWithOriginal.slice(me.end);
 const defaults=ss.statements.filter(n=>ts.isFunctionDeclaration(n)&&hasMod(n,ts.SyntaxKind.ExportKeyword)&&hasMod(n,ts.SyntaxKind.DefaultKeyword));
 assert.equal(defaults.length,1,'sitemap expected default function');
 const sm=defaults[0]; assert.ok(sm.name,'sitemap expected named function');
 const modifiers=sm.modifiers;
 const exp=modifiers.find(m=>m.kind===ts.SyntaxKind.ExportKeyword), def=modifiers.find(m=>m.kind===ts.SyntaxKind.DefaultKeyword);
 assert.ok(exp.getStart(ss)<def.end,'sitemap modifier shape');
-const newPage=page+'\n\n// Additive, product-specific metadata for public search only; no customer flow changes.\n'+
-'import type { Metadata as UndonSearchMetadata } from "next";\n'+
+const newPage=originalPage+'\n\n// Additive, product-specific metadata for public search only; no customer flow changes.\n'+
+'import type { Metadata as UndonSearchMetadata, ResolvingMetadata as UndonResolvingMetadata } from "next";\n'+
 'const undonSearchManifest = '+JSON.stringify(Object.fromEntries(manifest.map(([id,title,description])=>[id,{title,description}])))+' as const;\n'+
-'export async function generateMetadata({params,searchParams}:{params:Promise<{section:string}>,searchParams:Promise<Record<string,string|string[]|undefined>>}):Promise<UndonSearchMetadata> {\n'+
-'  const {section}=await params; const qs=await searchParams;\n'+
-'  if(section==="home") return {alternates:{canonical:"https://undonsaju.com/"}};\n'+
-'  if(section==="all") { const title="사주·운세·궁합 상품 모아보기 | 운·돈"; const description="평생사주, 2027 신년운세, 연애운, 궁합, 재물운, 직업운과 타로를 운·돈에서 만나보세요."; const url="https://undonsaju.com/explore/all";return {title,description,alternates:{canonical:url},openGraph:{title,description,url,siteName:"운·돈",type:"website"}}; }\n'+
-'  if(section!=="detail"||typeof qs?.item!=="string"||!Object.prototype.hasOwnProperty.call(undonSearchManifest,qs.item)) return {};\n'+
+'export async function generateMetadata(props:{params:Promise<{section:string}>,searchParams:Promise<Record<string,string|string[]|undefined>>},parent:UndonResolvingMetadata):Promise<UndonSearchMetadata> {\n'+
+'  const base:UndonSearchMetadata=(await Reflect.apply(undonExistingGenerateMetadata,undefined,[props,parent]))??{}; const {section}=await props.params; const qs=await props.searchParams;\n'+
+'  if(section==="home") return {...base,alternates:{...base.alternates,canonical:"https://undonsaju.com/"}};\n'+
+'  if(section==="all") { const title="사주·운세·궁합 상품 모아보기 | 운·돈"; const description="평생사주, 2027 신년운세, 연애운, 궁합, 재물운, 직업운과 타로를 운·돈에서 만나보세요."; const url="https://undonsaju.com/explore/all";return {...base,title,description,alternates:{...base.alternates,canonical:url},openGraph:{...base.openGraph,title,description,url,siteName:"운·돈",type:"website"}}; }\n'+
+'  if(section!=="detail"||typeof qs?.item!=="string"||!Object.prototype.hasOwnProperty.call(undonSearchManifest,qs.item)) return base;\n'+
 '  const id=qs.item as keyof typeof undonSearchManifest; const m=undonSearchManifest[id]; const title=m.title+" | 운·돈"; const description=m.description; const url="https://undonsaju.com/explore/detail?item="+id;\n'+
-'  return {title,description,alternates:{canonical:url},openGraph:{title,description,url,siteName:"운·돈",type:"website"}};\n'+
+'  return {...base,title,description,alternates:{...base.alternates,canonical:url},openGraph:{...base.openGraph,title,description,url,siteName:"운·돈",type:"website"}};\n'+
 '}\n';
 const newSitemap=sitemap.slice(0,exp.getStart(ss))+sitemap.slice(def.end)+'\n\n// Extend, rather than replace, the existing public sitemap.\n'+
 'export default async function undonProductSearchSitemap() {\n'+
