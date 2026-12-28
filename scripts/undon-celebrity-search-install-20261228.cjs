@@ -37,12 +37,12 @@ function addCrawlableCardLinks(){
  console.log('UNDON_CELEBRITY_CRAWLABLE_CARDS_READY '+JSON.stringify({cardTemplates:count,changed:[file],before:hash(before),after:hash(changed),defaultClick:'show(p)',modifiedClick:'direct public person URL',noSeparateButton:true}));
 }
 if(require.main===module){
- const prior=cp.execFileSync('curl',['-fsSL','https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/2c2e7c1fb0d748623f3c403b5211d32500fdfb07/scripts/undon-checkout-20261228.cjs'],{encoding:'utf8',timeout:120000});
- assert.equal(hash(prior),'991b1b0abe9fbb8edf5d8c236225f7cf405c0ae189c50e813ac81ca78323dacf');
+ const prior=cp.execFileSync('curl',['-fsSL','https://raw.githubusercontent.com/anrrlf-hue/wd-7k2n-app/544efbffe0cfea37b53ebfaf98517c763faad5a1/scripts/undon-free-three-install.cjs'],{encoding:'utf8',timeout:120000});
+ assert.equal(hash(prior),'47fae5f6d678292c89ae2b47e336a8b0c0ff1306460fa1eed43f16b7db56a5f3');
  cp.execFileSync(process.execPath,['-'],{input:prior,stdio:['pipe','inherit','inherit'],timeout:300000});
  const build='scripts/undon-package-build-20261223.cjs';
  const base=fs.readFileSync(build,'utf8');
- assert.ok(base.includes('undon-search-share-verify-20261227.cjs')&&base.includes('undon-checkout-customer-20261228.cjs'),'must keep full prior web/search/checkout chain');
+ assert.ok(base.includes('undon-search-share-verify-20261227.cjs')&&base.includes('undon-checkout-customer-20261228.cjs')&&base.includes('undon-free-three-update.cjs'),'must keep full prior web/search/checkout chain');
  const dest='scripts/undon-celebrity-crawlable-links-20261228.cjs';assert.ok(!fs.existsSync(dest));
  fs.writeFileSync(dest,"'use strict';\n("+addCrawlableCardLinks.toString()+")();\n");
  fs.appendFileSync(build,"\nrequire('node:child_process').execFileSync(process.execPath,['"+dest+"'],{stdio:'inherit',timeout:60000});\n");
