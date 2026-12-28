@@ -34,6 +34,7 @@ function addCrawlableCardLinks(){
  let newCount=0;function verify(n){if(ts.isJsxElement(n)&&n.openingElement.tagName.getText(next)==='a'){const attrs=n.openingElement.attributes.properties.filter(ts.isJsxAttribute);if(attrs.some(a=>a.name.getText(next)==='className'&&a.initializer?.getText(next)==='"celeb-card-main"')){assert.equal(attrs.filter(a=>a.name.getText(next)==='href'&&a.initializer?.getText(next)==='{"/celebrities/"+encodeURIComponent(p.id)}').length,1);newCount++;}}ts.forEachChild(n,verify);}
  verify(next);assert.equal(newCount,2);
  fs.writeFileSync(file,changed);
+ manifest[file]=hash(changed); fs.writeFileSync('scripts/undon-share-merged-hashes.json',JSON.stringify(manifest));
  console.log('UNDON_CELEBRITY_CRAWLABLE_CARDS_READY '+JSON.stringify({cardTemplates:count,changed:[file],before:hash(before),after:hash(changed),defaultClick:'show(p)',modifiedClick:'direct public person URL',noSeparateButton:true}));
 }
 if(require.main===module){
@@ -45,7 +46,9 @@ if(require.main===module){
  assert.ok(base.includes('undon-search-share-verify-20261227.cjs')&&base.includes('undon-checkout-customer-20261228.cjs')&&base.includes('undon-free-three-update.cjs'),'must keep full prior web/search/checkout chain');
  const dest='scripts/undon-celebrity-crawlable-links-20261228.cjs';assert.ok(!fs.existsSync(dest));
  fs.writeFileSync(dest,"'use strict';\n("+addCrawlableCardLinks.toString()+")();\n");
- fs.appendFileSync(build,"\nrequire('node:child_process').execFileSync(process.execPath,['"+dest+"'],{stdio:'inherit',timeout:60000});\n");
+ const anchor='"'+'+end+';assert.equal(base.split(anchor).length,2,'inject before existing Next build');
+ const step="\\ncp.execFileSync(process.execPath,['"+dest+"'],{stdio:'inherit',timeout:60000});\\n";
+ fs.writeFileSync(build,base.replace(anchor,()=>step+anchor));
  new (require('node:vm').Script)(fs.readFileSync(build,'utf8'));
  console.log('UNDON_CELEBRITY_CRAWLABLE_LINK_CHAIN_ATTACHED');
 }
